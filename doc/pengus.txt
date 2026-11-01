@@ -16,7 +16,7 @@ CONTENIDO                                    *pengus-contents*
 ==============================================================================
 1. INTRODUCCIÓN                                     *pengus-introduction*
 
-penguscript-nvim proporciona soporte completo para PenguScript 0.21.x
+penguscript-nvim proporciona soporte completo para PenguScript 0.22.x
 (extensiones .pengu y .d.pengu, filetype "pengus"):
 
   - Servidor LSP `psc lsp --stdio`, arrancado automáticamente y con
