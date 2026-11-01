@@ -18,7 +18,7 @@ let b:did_indent = 1
 
 setlocal autoindent
 setlocal indentexpr=GetPengusIndent()
-setlocal indentkeys+=<:>,0=else:,0=else\ ->,0=else\ when,0=when\ ,0=or:,0=.,0=->
+setlocal indentkeys+=<:>,0=else:,0=else\ ->,0=else\ when,0=when\ ,0=or:,0=.,0=->,0=pipe\ 
 
 let b:undo_indent = "setlocal autoindent< indentexpr< indentkeys<"
 
@@ -163,7 +163,7 @@ function! s:ChainBaseIndent(prevlnum)
   while l:lnum > 0 && l:budget > 0
     let l:budget -= 1
     let l:text = substitute(s:Clean(getline(l:lnum)), '^\s*', '', '')
-    if l:text !~# '^\%(\.\|->\)'
+    if l:text !~# '^\%(\.\|->\|pipe\>\)'
       return indent(l:lnum)
     endif
     let l:lnum = prevnonblank(l:lnum - 1)
@@ -190,7 +190,7 @@ function! GetPengusIndent()
   endif
 
   " Continuación de una cadena de métodos: un nivel más que la cadena.
-  if l:curclean =~# '^\%(\.\|->\)'
+  if l:curclean =~# '^\%(\.\|->\|pipe\>\)'
     return s:ChainBaseIndent(l:prevlnum) + shiftwidth()
   endif
 

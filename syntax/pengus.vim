@@ -25,7 +25,8 @@ syn sync maxlines=300
 " ---------------------------------------------------------------------------
 " Atributos de declaración: @noreturn, @export("..."), @packed, @align(N)
 " ---------------------------------------------------------------------------
-syn match pengusAttribute "@[A-Za-z_][A-Za-z0-9_]*"
+syn match pengusAttribute "@[A-Za-z_][A-Za-z0-9_]*" contains=pengusAttributeArg
+syn match pengusAttributeArg contained "(\d\+)"
 
 " ---------------------------------------------------------------------------
 " Palabras clave de control de flujo
@@ -52,13 +53,19 @@ syn keyword pengusSoftKeyword frozen inline ritual
 syn keyword pengusStatement   calling with into as is many of
                             \ return break continue defer errdefer banish
                             \ some ord chr bytes essence sigil transmute size
-                            \ try defined not and or lambda
+                            \ try defined not and or lambda ldflag
 
 " `do:` (bloque de valor), `unsafe:` (opt-out de límites) y `or:` (manejador)
 " son sentencias que solo se reconocen cuando van seguidas de dos puntos.
 syn match   pengusStatement   "\<do\ze\s*:"
 syn match   pengusStatement   "\<unsafe\ze\s*:"
 syn match   pengusStatement   "\<or\ze\s*:"
+
+" Operadores compuestos de palabra (0.21): size of, align of, type of, ...
+syn match   pengusOperator    "\<\%(size\|align\|type\|sigil\|essence\|bytes\)\s\+of\>"
+
+" `pipe` es contextual (no keyword dura) y encadena expresiones.
+syn match   pengusOperator    "\<pipe\>"
 
 " Manejo idiomático de fallbacks y retornos tempranos
 syn match   pengusOperator    "\<or\s\+else\>"
@@ -210,6 +217,7 @@ syn match   pengusCharacter   "'\%([^'\\]\|\\\%(.\|x\x\{2}\|u{\x\{1,6}}\|u\x\{4}
 " ---------------------------------------------------------------------------
 " Flecha de `judge` y acceso a campo por puntero
 syn match   pengusOperator    "->"
+syn match   pengusOperator    "\.\."
 
 " Operadores compuestos (asignación y comparación)
 syn match   pengusOperator    "<<=\|>>=\|+=\|-=\|\*=\|/=\|%=\|&=\||=\|\^="
@@ -225,7 +233,7 @@ syn match   pengusPostfix     "\<\%(at\|length\)\>"
 syn match   pengusWordTest    "\<not\s\+in\>"
 
 " Campos y miembros (.campo y self->campo)
-syn match   pengusField       "\.\<[a-zA-Z_][a-zA-Z0-9_]*\>"
+syn match   pengusField       "\.\<\%(pipe\)\@![a-zA-Z_][a-zA-Z0-9_]*\>"
 syn match   pengusArrowField  "->\<[a-zA-Z_][a-zA-Z0-9_]*\>"
 
 syn match   pengusDelimiter   "[()[\]:,]"
@@ -234,6 +242,7 @@ syn match   pengusDelimiter   "[()[\]:,]"
 " Enlaces a grupos estándar de Vim
 " ---------------------------------------------------------------------------
 hi def link pengusAttribute            PreProc
+hi def link pengusAttributeArg         Number
 hi def link pengusConditional          Conditional
 hi def link pengusRepeat               Repeat
 hi def link pengusKeyword              Keyword
