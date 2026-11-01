@@ -38,35 +38,53 @@ function M.notify_once(key, msg, level)
 end
 
 --------------------------------------------------------------------------------
--- Binario `pengu`
+-- Binario del toolchain (`psc`)
 --------------------------------------------------------------------------------
 
 local function path_exists(p)
   return uv.fs_stat(p) ~= nil
 end
 
---- Resuelve la ruta efectiva del binario `pengu`.
+--- Resuelve la ruta efectiva del binario del toolchain.
+-- Orden de preferencia (el primero disponible gana):
+--   1. cfg.bin_path (configuración del plugin)
+--   2. vim.g.pengus_bin_path / vim.g.psc_bin_path
+--   3. $PSC_BIN_PATH (nombre actual del toolchain)
+--   4. $PENGU_BIN_PATH (compatibilidad con versiones anteriores)
+--   5. "psc" en $PATH (nombre actual)
+--   6. "pengu" en $PATH (compatibilidad)
 function M.resolve_bin(cfg)
   cfg = cfg or require("pengus.config").get()
-  local bin = cfg.bin_path
-  if not bin or bin == "" then
-    bin = vim.g.pengus_bin_path
-  end
-  if not bin or bin == "" then
-    bin = vim.env.PENGU_BIN_PATH
-  end
-  if not bin or bin == "" then
-    bin = "pengu"
-  end
-  bin = vim.fn.expand(bin)
-  -- Windows: si no tiene extensión y `pengu` no está en el PATH pero sí
-  -- `pengu.exe`, usamos la variante con extensión.
-  if is_win and not bin:match("%.([%w]+)$") then
-    if not M.bin_available(bin) and M.bin_available(bin .. ".exe") then
-      bin = bin .. ".exe"
+  local candidates = {}
+  local function add(v)
+    if type(v) == "string" and v ~= "" then
+      table.insert(candidates, v)
     end
   end
-  return bin
+  add(cfg.bin_path)
+  add(vim.g.pengus_bin_path)
+  add(vim.g.psc_bin_path)
+  add(vim.env.PSC_BIN_PATH)
+  add(vim.env.PENGU_BIN_PATH)
+  add("psc")
+  add("pengu")
+  if #candidates == 0 then
+    candidates = { "psc" }
+  end
+  for _, cand in ipairs(candidates) do
+    local bin = vim.fn.expand(cand)
+    if is_win and not bin:match("%.([%w]+)$") then
+      if not M.bin_available(bin) and M.bin_available(bin .. ".exe") then
+        bin = bin .. ".exe"
+      end
+    end
+    if M.bin_available(bin) then
+      return bin
+    end
+  end
+  -- Ninguno disponible: devolvemos el primero para que el mensaje de error
+  -- nombre el binario recomendado y no una ruta vacía.
+  return vim.fn.expand(candidates[1])
 end
 
 --- ¿Existe el binario indicado (ruta absoluta o ejecutable en el PATH)?

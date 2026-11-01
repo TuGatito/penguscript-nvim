@@ -6,11 +6,13 @@
 local M = {}
 
 local defaults = {
-  --- Ruta al binario `pengu`.
+  --- Ruta al binario del toolchain (`psc`).
   -- Si es `nil` se resuelve en este orden:
-  --   1. vim.g.pengus_bin_path
-  --   2. $PENGU_BIN_PATH
-  --   3. "pengu" (búsqueda en $PATH)
+  --   1. vim.g.pengus_bin_path / vim.g.psc_bin_path
+  --   2. $PSC_BIN_PATH
+  --   3. $PENGU_BIN_PATH (compatibilidad)
+  --   4. "psc" (búsqueda en $PATH)
+  --   5. "pengu" (compatibilidad)
   bin_path = nil,
 
   --- Filetypes a los que el plugin aplica (LSP, autocomandos, etc.).
@@ -58,6 +60,43 @@ local defaults = {
     env = nil,
     --- Nivel de log del LSP que aplicará `:PenguLspLog` (opcional).
     log_level = nil,
+    --- Directorio de stdlib que se pasa al servidor como `stdDir`.
+    -- `nil` deja que el servidor lo resuelva por entorno/ruta del compilador.
+    std_dir = nil,
+    --- Perfil de compilación por defecto (`debug`, `release`, `small`).
+    profile = nil,
+  },
+
+  --- Inlay Hints del LSP.
+  inlay_hints = {
+    --- Activa los hints al adjuntar el cliente.
+    enabled = true,
+    --- Muestra el tamaño en bytes de runes/echos/omens/alias/seal.
+    sizes = true,
+    --- Muestra el tipo inferido de var/let/static var.
+    types = true,
+  },
+
+  --- Diagnósticos por buffer (no pisa la configuración global si es false).
+  diagnostics = {
+    enabled = true,
+    signs = true,
+    virtual_text = false,
+    float = true,
+    severity_sort = true,
+  },
+
+  --- Keymaps LSP por buffer. `false` desactiva todos.
+  keymaps = {
+    enabled = true,
+    hover = "K",
+    definition = "gd",
+    declaration = "gD",
+    references = "gr",
+    rename = "<leader>rn",
+    code_action = "<leader>ca",
+    signature_help = "<C-k>",
+    inlay_toggle = "<leader>ih",
   },
 
   commands = {

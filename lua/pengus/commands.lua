@@ -1,6 +1,6 @@
 --- pengus.commands
 -- Implementación de los comandos del plugin. Todos giran alrededor del
--- toolchain unificado `pengu` (PenguScript 2.0.x):
+-- toolchain unificado `psc` (PenguScript 0.21):
 --
 --   proyecto:  init, add, update, clean, doctor
 --   build:     build, check, run, watch, expand, time, eval, test
@@ -65,7 +65,7 @@ local function work_dir(bufnr)
   return vim.fn.getcwd()
 end
 
---- Resuelve y valida el binario `pengu`; notifica y devuelve nil si falta.
+--- Resuelve y valida el binario del toolchain; notifica y devuelve nil si falta.
 local function get_bin()
   local c = cfg()
   local bin = util.resolve_bin(c)
@@ -73,7 +73,7 @@ local function get_bin()
     notify(
       "Binario `" .. bin
         .. "` no encontrado. Instala PenguScript o configura vim.g.pengus_bin_path "
-        .. "($PENGU_BIN_PATH).",
+        .. "(o $PSC_BIN_PATH / $PENGU_BIN_PATH).",
       vim.log.levels.ERROR
     )
     return nil
@@ -85,7 +85,7 @@ end
 -- Ventana quickfix (con análisis de diagnósticos del compilador pengu)
 --------------------------------------------------------------------------------
 
---- Parsea una línea de salida de pengu para extraer archivo, línea, columna y mensaje.
+--- Parsea una línea de salida de psc para extraer archivo, línea, columna y mensaje.
 local function parse_qf_line(l)
   if not l or l == "" then
     return nil
@@ -194,7 +194,7 @@ end
 --------------------------------------------------------------------------------
 
 --- Ejecuta un comando y muestra su salida en un split nuevo (código C generado
--- por `pengu expand`, documentación, bindings...). `filetype` ajusta el
+-- por `psc expand`, documentación, bindings...). `filetype` ajusta el
 -- resaltado del resultado.
 local function run_to_scratch(title, cmd, dir, filetype)
   local jid = util.job(cmd, {
@@ -263,7 +263,7 @@ end
 -- :PenguBuild / :PenguCheck / :PenguTest / :PenguDoc / ...
 --------------------------------------------------------------------------------
 
---- Ejecuta `pengu <sub> [args...]` volcando la salida en la quickfix.
+--- Ejecuta `psc <sub> [args...]` volcando la salida en la quickfix.
 local function exec_qf(sub, title, opts, ...)
   local bin = get_bin()
   if not bin then
@@ -271,7 +271,7 @@ local function exec_qf(sub, title, opts, ...)
   end
   local args = append(default_args(sub), normalize_args(...))
   local cmd = append({ bin, sub }, args)
-  run_to_qf(title or ("pengu " .. sub), cmd, work_dir(vim.api.nvim_get_current_buf()), opts)
+  run_to_qf(title or ("psc " .. sub), cmd, work_dir(vim.api.nvim_get_current_buf()), opts)
 end
 
 --- Comandos de diagnóstico: la quickfix se abre si hay avisos o errores.
@@ -285,18 +285,18 @@ local function action(sub, title, ...)
 end
 
 function M.build(...)
-  diag("build", "pengu build", ...)
+  diag("build", "psc build", ...)
 end
 
 function M.check(...)
-  diag("check", "pengu check", ...)
+  diag("check", "psc check", ...)
 end
 
 function M.test(...)
-  diag("test", "pengu test", ...)
+  diag("test", "psc test", ...)
 end
 
---- `pengu test --watch`: ejecuta los tests de forma continua ante cambios
+--- `psc test --watch`: ejecuta los tests de forma continua ante cambios
 function M.test_watch(...)
   local c = cfg()
   local bin = get_bin()
@@ -309,14 +309,14 @@ function M.test_watch(...)
     table.insert(args, 1, "--watch")
   end
   local cmd = append({ bin, "test" }, args)
-  return run_in_terminal("pengu test --watch", cmd, work_dir(vim.api.nvim_get_current_buf()), topts)
+  return run_in_terminal("psc test --watch", cmd, work_dir(vim.api.nvim_get_current_buf()), topts)
 end
 
 function M.doc(...)
-  action("doc", "pengu doc", ...)
+  action("doc", "psc doc", ...)
 end
 
---- `pengu bind [header]`: genera un binding `.d.pengu` desde una cabecera de C.
+--- `psc bind [header]`: genera un binding `.d.pengu` desde una cabecera de C.
 -- Si se llama sin argumentos sobre un archivo `.h`, detecta automáticamente el buffer
 -- y abre el archivo `.d.pengu` generado en un split vertical.
 function M.bind(...)
@@ -346,9 +346,9 @@ function M.bind(...)
     on_exit = function(lines, code)
       if code ~= 0 then
         local items = qf_items(lines)
-        set_qf("pengu bind", items)
+        set_qf("psc bind", items)
         open_qf_if_any(items)
-        notify(("`pengu bind` falló (código %d). Salida en la quickfix."):format(code), vim.log.levels.ERROR)
+        notify(("`psc bind` falló (código %d). Salida en la quickfix."):format(code), vim.log.levels.ERROR)
         return
       end
 
@@ -368,50 +368,50 @@ function M.bind(...)
         notify(("Binding generado correctamente: `%s`"):format(vim.fn.fnamemodify(out_file, ":t")))
         vim.cmd("botright vsplit " .. vim.fn.fnameescape(out_file))
       else
-        notify("`pengu bind` completado con éxito.")
+        notify("`psc bind` completado con éxito.")
       end
     end,
     on_error = function()
-      notify("No se pudo ejecutar `pengu bind`.", vim.log.levels.ERROR)
+      notify("No se pudo ejecutar `psc bind`.", vim.log.levels.ERROR)
     end,
   })
   return jid
 end
 
 function M.assets(...)
-  diag("assets", "pengu assets", ...)
+  diag("assets", "psc assets", ...)
 end
 
 function M.benchmark(...)
-  diag("benchmark", "pengu benchmark", ...)
+  diag("benchmark", "psc benchmark", ...)
 end
 
 function M.time(...)
-  diag("time", "pengu time", ...)
+  diag("time", "psc time", ...)
 end
 
 function M.doctor(...)
-  diag("doctor", "pengu doctor", ...)
+  diag("doctor", "psc doctor", ...)
 end
 
 function M.init(...)
-  action("init", "pengu init", ...)
+  action("init", "psc init", ...)
 end
 
 function M.add(...)
-  action("add", "pengu add", ...)
+  action("add", "psc add", ...)
 end
 
 function M.update(...)
-  action("update", "pengu update", ...)
+  action("update", "psc update", ...)
 end
 
 function M.clean(...)
-  action("clean", "pengu clean", ...)
+  action("clean", "psc clean", ...)
 end
 
 function M.gc(...)
-  action("gc", "pengu gc", ...)
+  action("gc", "psc gc", ...)
 end
 
 --------------------------------------------------------------------------------
@@ -427,10 +427,10 @@ function M.run(...)
   local runopts = (c.commands and c.commands.run) or {}
   local args = append(runopts.args, normalize_args(...))
   local cmd = append({ bin, "run" }, args)
-  return run_in_terminal("pengu run", cmd, work_dir(vim.api.nvim_get_current_buf()), runopts)
+  return run_in_terminal("psc run", cmd, work_dir(vim.api.nvim_get_current_buf()), runopts)
 end
 
---- `pengu watch [script]`: recompila y reejecuta al cambiar cualquier fuente.
+--- `psc watch [script]`: recompila y reejecuta al cambiar cualquier fuente.
 function M.watch(...)
   local c = cfg()
   local bin = get_bin()
@@ -447,10 +447,10 @@ function M.watch(...)
     end
   end
   local cmd = append({ bin, "watch" }, args)
-  return run_in_terminal("pengu watch", cmd, work_dir(vim.api.nvim_get_current_buf()), wopts)
+  return run_in_terminal("psc watch", cmd, work_dir(vim.api.nvim_get_current_buf()), wopts)
 end
 
---- `pengu expand FILE`: imprime el `bundle.c` generado en un split.
+--- `psc expand FILE`: imprime el `bundle.c` generado en un split.
 function M.expand(...)
   local bin = get_bin()
   if not bin then
@@ -466,10 +466,10 @@ function M.expand(...)
     args = { file }
   end
   local cmd = append({ bin, "expand" }, args)
-  return run_to_scratch("pengu expand", cmd, work_dir(vim.api.nvim_get_current_buf()), "c")
+  return run_to_scratch("psc expand", cmd, work_dir(vim.api.nvim_get_current_buf()), "c")
 end
 
---- `pengu eval "EXPR"`: evalúa una expresión y notifica el resultado.
+--- `psc eval "EXPR"`: evalúa una expresión y notifica el resultado.
 -- Acepta la expresión como varargs (`:PenguEval 10 + 32`) o como tabla.
 function M.eval(...)
   local bin = get_bin()
@@ -487,14 +487,14 @@ function M.eval(...)
   local code = vim.v.shell_error
   out = (out or ""):gsub("%s+$", "")
   if code ~= 0 then
-    notify(("`pengu eval` falló (código %d): %s"):format(code, out), vim.log.levels.ERROR)
+    notify(("`psc eval` falló (código %d): %s"):format(code, out), vim.log.levels.ERROR)
     return
   end
-  notify("pengu eval → " .. out)
+  notify("psc eval → " .. out)
   return out
 end
 
---- `pengu -V`: notifica la versión del toolchain.
+--- `psc -V`: notifica la versión del toolchain.
 function M.version()
   local bin = get_bin()
   if not bin then
@@ -511,10 +511,10 @@ function M.version()
 end
 
 --------------------------------------------------------------------------------
--- :PenguFmt (a través de `pengu fmt --stdin`)
+-- :PenguFmt (a través de `psc fmt --stdin`)
 --------------------------------------------------------------------------------
 
---- Formatea `lines` con `pengu fmt --stdin`.
+--- Formatea `lines` con `psc fmt --stdin`.
 -- Devuelve la lista de líneas formateadas o `nil, error`.
 local function fmt_via_stdin(bin, args, lines, timeout_ms)
   local cmd = append({ bin, "fmt", "--stdin" }, args)
@@ -538,7 +538,7 @@ local function fmt_via_stdin(bin, args, lines, timeout_ms)
     end,
   })
   if jid <= 0 then
-    return nil, "No se pudo ejecutar `pengu fmt`."
+    return nil, "No se pudo ejecutar `psc fmt`."
   end
   vim.fn.chansend(jid, input)
   vim.fn.chanclose(jid, "stdin")
@@ -546,7 +546,7 @@ local function fmt_via_stdin(bin, args, lines, timeout_ms)
   local code = vim.fn.jobwait({ jid }, timeout_ms or -1)[1]
   if code == -1 then
     pcall(vim.fn.jobstop, jid)
-    return nil, "`pengu fmt` excedió el tiempo de espera."
+    return nil, "`psc fmt` excedió el tiempo de espera."
   end
 
   local function trim_tail(list)
@@ -559,7 +559,7 @@ local function fmt_via_stdin(bin, args, lines, timeout_ms)
 
   if code ~= 0 then
     local detail = #stderr > 0 and table.concat(stderr, "\n") or table.concat(stdout, "\n")
-    return nil, ("`pengu fmt` falló (código %d). %s"):format(code, detail)
+    return nil, ("`psc fmt` falló (código %d). %s"):format(code, detail)
   end
   return stdout
 end
@@ -626,7 +626,7 @@ function M.format(...)
     return
   end
   replace_buffer(buf, formatted)
-  notify("Archivo formateado con `pengu fmt`.")
+  notify("Archivo formateado con `psc fmt`.")
 end
 
 --------------------------------------------------------------------------------
@@ -635,7 +635,7 @@ end
 
 local formatting_save = false
 
---- Formatea el buffer durante BufWritePre. Usa `pengu fmt --stdin`, así que
+--- Formatea el buffer durante BufWritePre. Usa `psc fmt --stdin`, así que
 -- funciona con cambios sin guardar y nunca toca el archivo en disco.
 function M._format_on_save(bufnr)
   if formatting_save then
@@ -662,14 +662,14 @@ function M._format_on_save(bufnr)
   formatting_save = false
 
   if not formatted then
-    util.notify_once("fmt-on-save-error", err or "`pengu fmt` falló al formatear en el guardado.", vim.log.levels.ERROR)
+    util.notify_once("fmt-on-save-error", err or "`psc fmt` falló al formatear en el guardado.", vim.log.levels.ERROR)
     return
   end
   if vim.deep_equal(formatted, lines) then
     return
   end
   replace_buffer(bufnr, formatted)
-  notify("Formateado con `pengu fmt` antes de guardar.")
+  notify("Formateado con `psc fmt` antes de guardar.")
 end
 
 --------------------------------------------------------------------------------

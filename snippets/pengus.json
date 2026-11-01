@@ -1,1393 +1,1139 @@
 {
-  "Punto de entrada (main int)": {
+  "Main Weave Entry Point (int)": {
     "prefix": "main",
     "body": [
+      "import std.spark",
+      "",
       "weave main into int:",
-      "    $0",
-      "    return 0"
+      "    var msg as string is \"Hello from PenguScript!\"",
+      "    calling spark.println with msg",
+      "    return 0",
+      "    ${0}"
     ],
-    "description": "Punto de entrada `main` con retorno int"
+    "description": "PenguScript main function returning int"
   },
-  "Punto de entrada (main void)": {
-    "prefix": "mainv",
+  "Main Weave Entry Point (void)": {
+    "prefix": "main_void",
     "body": [
+      "import std.spark",
+      "",
       "weave main into void:",
-      "    $0"
+      "    var msg as string is \"Hello from PenguScript!\"",
+      "    calling spark.println with msg",
+      "    ${0}"
     ],
-    "description": "Punto de entrada `main` sin retorno (void)"
+    "description": "PenguScript main function returning void"
   },
-  "Función (weave)": {
-    "prefix": "weave",
-    "body": [
-      "weave ${1:nombre} with ${2:param} as ${3:int} into ${4:void}:",
-      "    $0"
-    ],
-    "description": "Declaración de función con parámetros y tipo de retorno"
-  },
-  "Función sin parámetros": {
-    "prefix": "weaveno",
-    "body": [
-      "weave ${1:nombre} into ${2:void}:",
-      "    $0"
-    ],
-    "description": "Declaración de función sin parámetros"
-  },
-  "Función inline": {
-    "prefix": "weavein",
-    "body": [
-      "weave inline ${1:nombre} with ${2:param} as ${3:int} into ${4:int}:",
-      "    $0"
-    ],
-    "description": "Función con modificador `inline` (always_inline en C)"
-  },
-  "Función inline (orden alternativo)": {
-    "prefix": "inlineweave",
-    "body": [
-      "inline weave ${1:nombre} with ${2:param} as ${3:int} into ${4:int}:",
-      "    $0"
-    ],
-    "description": "Función con `inline` antepuesto a `weave`"
-  },
-  "Método ritual (estático)": {
-    "prefix": "weaverit",
-    "body": [
-      "weave ritual ${1:new} with ${2:nombre} as string into ${3:Tipo}:",
-      "    return with ${4:campo} is ${2:nombre}"
-    ],
-    "description": "Método ritual estático (constructor `new`, `from_*`, `with_*`)"
-  },
-  "Función genérica (shard)": {
-    "prefix": "weaveshard",
-    "body": [
-      "weave ${1:nombre} shard ${2:T} with ${3:x} as ${2:T} into ${4:T}:",
-      "    $0"
-    ],
-    "description": "Función genérica con un parámetro `shard`"
-  },
-  "Función genérica con bounds (where)": {
-    "prefix": "weaveshardwhere",
-    "body": [
-      "weave ${1:nombre} shard ${2:T} where ${2:T}: ${3:Num} with ${4:xs} as list of ${2:T} into ${5:T}:",
-      "    $0"
-    ],
-    "description": "Función genérica con bounds `where T: Concept`"
-  },
-  "Función genérica con dos shards": {
-    "prefix": "weaveshard2",
-    "body": [
-      "weave ${1:nombre} shard ${2:T} and ${3:U} with ${4:a} as ${2:T}, ${5:b} as ${3:U} into ${6:T}:",
-      "    $0"
-    ],
-    "description": "Función genérica con dos parámetros de tipo"
-  },
-  "Función variádica (many T)": {
-    "prefix": "weavemany",
-    "body": [
-      "weave ${1:contar} with ${2:xs} as many ${3:int} into int:",
-      "    return (${2:xs} length to int)"
-    ],
-    "description": "Función variádica segura respaldada por slice (`many T`)"
-  },
-  "Declaración externa de C (declare)": {
-    "prefix": "declare",
-    "body": [
-      "declare ${1:c_func} with ${2:param} as ${3:ref to char} into ${4:int}"
-    ],
-    "description": "Prototipo de función externa de C (sin cuerpo y sin `:`)"
-  },
-  "Declaración variádica de C (...)": {
-    "prefix": "declarevar",
-    "body": [
-      "declare ${1:printf} with ${2:fmt} as ref to frozen char, ... into ${3:int}"
-    ],
-    "description": "Prototipo de C con argumentos variádicos crudos (`...`, solo en `declare`)"
-  },
-  "Lambda": {
-    "prefix": "lambda",
-    "body": [
-      "lambda ${1:x} as ${2:int} into ${3:x * 2}"
-    ],
-    "description": "Función anónima con parámetros tipados"
-  },
-  "Lambda sin parámetros": {
-    "prefix": "lambdano",
-    "body": [
-      "lambda into ${1:42}"
-    ],
-    "description": "Función anónima sin parámetros"
-  },
-  "Bloque C embebido (antiquus)": {
-    "prefix": "antiquus",
-    "body": [
-      "antiquus ${1:nombre} with ${2:x} as ${3:int} into ${4:int}:",
-      "    r\"\"\"",
-      "return ${2:x} < 0 ? -${2:x} : ${2:x};",
-      "\"\"\""
-    ],
-    "description": "Función con cuerpo C literal (el C va a columna 0)"
-  },
-  "Bloque C embebido exportado (@export)": {
-    "prefix": "antiquusexport",
-    "body": [
-      "@export(\"pengu_${1:modulo}_${2:nombre}\")",
-      "antiquus ${3:nombre} with ${4:x} as ${5:int} into ${6:int}:",
-      "    r\"\"\"",
-      "return ${4:x};",
-      "\"\"\""
-    ],
-    "description": "`antiquus` con símbolo C estable, raíz del DCE"
-  },
-  "Estructura (rune)": {
+  "Rune Struct Definition": {
     "prefix": "rune",
     "body": [
-      "rune ${1:Nombre}:",
-      "    ${2:campo} as ${3:string}",
-      "    $0"
+      "rune ${1:Name}:",
+      "    ${2:x} as ${3:float}",
+      "    ${4:y} as ${3:float}",
+      "    ${0}"
     ],
-    "description": "Definición de estructura (rune / struct de C)"
+    "description": "Declare a struct (rune)"
   },
-  "Estructura genérica (rune shard)": {
-    "prefix": "runeshard",
+  "Generic Rune Struct": {
+    "prefix": "rune_gen",
     "body": [
-      "rune ${1:Box} shard ${2:T}:",
-      "    ${3:value} as ${4:T}",
-      "    $0"
+      "rune ${1:Name} shard ${2:T}:",
+      "    ${3:value} as ${2:T}",
+      "    ${4:id} as int",
+      "    ${0}"
     ],
-    "description": "Estructura genérica con parámetro `shard`"
+    "description": "Declare a generic struct with type parameter (shard)"
   },
-  "Estructura con derive": {
-    "prefix": "runederive",
-    "body": [
-      "rune ${1:Point} derive ${2:Par, Ordo, Vinculum, Imago, Nexus}:",
-      "    ${3:x} as ${4:int}",
-      "    ${5:y} as ${6:int}"
-    ],
-    "description": "`rune` con implementaciones automáticas de concepts"
-  },
-  "Estructura autorreferencial (cyclus)": {
-    "prefix": "runecyclus",
-    "body": [
-      "rune ${1:TreeNode} cyclus:",
-      "    ${2:value} as ${3:int}",
-      "    ${4:left} as maybe ref to ${5:TreeNode}",
-      "    ${6:right} as maybe ref to ${7:TreeNode}"
-    ],
-    "description": "`cyclus` recursivo con indirección por puntero"
-  },
-  "Estructura autorreferencial genérica (cyclus shard)": {
-    "prefix": "runecyclusg",
-    "body": [
-      "rune ${1:Node} cyclus shard ${2:T}:",
-      "    ${3:value} as ${4:T}",
-      "    ${5:next} as maybe ref to ${6:Node} of ${7:T}",
-      "    ${8:children} as list of ${9:Node} of ${10:T}"
-    ],
-    "description": "`cyclus` genérico (lista enlazada / árbol)"
-  },
-  "Estructura empaquetada (@packed)": {
-    "prefix": "runepacked",
-    "body": [
-      "@packed",
-      "rune ${1:NetHeader}:",
-      "    ${2:magic} as u16",
-      "    ${3:version} as u8",
-      "    ${4:flags} as u8",
-      "    ${5:length} as u32"
-    ],
-    "description": "`rune` sin relleno: solo para fronteras binarias"
-  },
-  "Estructura alineada (@align)": {
-    "prefix": "runealign",
-    "body": [
-      "@align(${1:32})",
-      "rune ${2:AlignedBlock}:",
-      "    ${3:data} as array of f32 with size ${4:8}"
-    ],
-    "description": "`rune` con alineación explícita (SIMD, DMA, ...)"
-  },
-  "Unión (echo)": {
-    "prefix": "echo",
-    "body": [
-      "echo ${1:Number}:",
-      "    ${2:i} as int",
-      "    ${3:f} as float"
-    ],
-    "description": "Unión de C (`echo`); leerla emite el warning W0002"
-  },
-  "Omen numérico": {
+  "Omen Algebraic Data Type": {
     "prefix": "omen",
     "body": [
-      "omen ${1:Direction}:",
-      "    ${2:North} is 0",
-      "    ${3:South} is 1",
-      "    ${4:East} is 2",
-      "    ${5:West} is 3"
+      "omen ${1:Result}:",
+      "    Ok with value as ${2:int}",
+      "    Err with msg as string",
+      "    ${0}"
     ],
-    "description": "Enum numérico con valores explícitos"
+    "description": "Declare an algebraic data type (omen) with payload"
   },
-  "Omen con valor de string": {
-    "prefix": "omenstr",
+  "Omen Simple Enum": {
+    "prefix": "omen_enum",
     "body": [
-      "omen ${1:Color} with string:",
-      "    ${2:Red}",
-      "    ${3:Green}",
-      "    ${4:Blue}"
+      "omen ${1:Status}:",
+      "    ${2:IDLE}",
+      "    ${3:RUNNING}",
+      "    ${4:DONE}",
+      "    ${0}"
     ],
-    "description": "Omen cuyas variantes evalúan a su propio nombre (sin payloads)"
+    "description": "Declare a simple enumeration without payload (omen)"
   },
-  "Omen algebraico (tipo suma)": {
-    "prefix": "omenpayload",
-    "body": [
-      "omen ${1:NetworkEvent}:",
-      "    ${2:Disconnected}",
-      "    ${3:Connecting} with attempt as int",
-      "    ${4:Connected} with session_id as string, latency_ms as float"
-    ],
-    "description": "Tipo suma con cargas útiles por variante"
-  },
-  "Concept (contrato)": {
-    "prefix": "concept",
-    "body": [
-      "concept ${1:Formatter}:",
-      "    weave ${2:format} with ${3:value} as string into string"
-    ],
-    "description": "Contrato de compile-time (los miembros no llevan cuerpo ni `:`)"
-  },
-  "Concept genérico (concept shard)": {
-    "prefix": "conceptshard",
-    "body": [
-      "concept ${1:Container} shard ${2:T}:",
-      "    weave ${3:push} with ${4:item} as ${2:T} into void",
-      "    weave ${5:len} into int"
-    ],
-    "description": "Contrato genérico parametrizado con `shard`"
-  },
-  "Concept con bounds (where)": {
-    "prefix": "conceptwhere",
-    "body": [
-      "concept ${1:Comparable} shard ${2:T} where ${2:T}: ${3:Par}:",
-      "    weave ${4:compare} with ${5:other} as ${2:T} into int"
-    ],
-    "description": "Concept genérico restringido por otro concept"
-  },
-  "Bind (implementar concept)": {
-    "prefix": "bind",
-    "body": [
-      "bind ${1:Config} with ${2:Formatter}:",
-      "    weave ${3:format} with ${4:value} as string into string:",
-      "        return \"[{$0}]\""
-    ],
-    "description": "Implementación de un concept para un tipo"
-  },
-  "Enchanting (métodos)": {
-    "prefix": "enchanting",
-    "body": [
-      "enchanting ${1:Tipo}:",
-      "    weave ${2:display} into string:",
-      "        return \"{self->${3:campo}}\"",
-      "",
-      "    weave ritual ${4:new} with ${5:nombre} as string into ${6:Tipo}:",
-      "        return with ${7:campo} is ${5:nombre}"
-    ],
-    "description": "Bloque `enchanting` con un método de instancia y un `ritual`"
-  },
-  "Enchanting genérico de contenedor": {
-    "prefix": "enchantingshard",
-    "body": [
-      "enchanting ${1|list of shard T,slice of shard T,map of shard K to shard V,maybe shard T,result of shard T to shard E|}:",
-      "    weave ${2:metodo} with ${3:param} as int into ${4:void}:",
-      "        $0"
-    ],
-    "description": "`enchanting` genérico sobre un contenedor estándar (monomorfizado)"
-  },
-  "Enchanting de primitivos (shard T where)": {
-    "prefix": "enchantingprim",
-    "body": [
-      "enchanting shard ${1:T} where ${1:T}: ${2:Integrum}:",
-      "    weave ${3:is_even} into bool:",
-      "        return (self % (2 to ${1:T})) == donum ${1:T}"
-    ],
-    "description": "`enchanting` genérico de primitivos; aquí `self` es un valor"
-  },
-  "Enchanting concreto (anula el genérico)": {
-    "prefix": "enchantingconcrete",
-    "body": [
-      "enchanting ${1:float}:",
-      "    weave ${2:sqrt} into ${1:float}:",
-      "        return ${3:0.0}"
-    ],
-    "description": "Bloque concreto que tiene prioridad sobre el genérico"
-  },
-  "Alias de tipo": {
+  "Type Alias": {
     "prefix": "alias",
     "body": [
-      "alias ${1:Inches} as ${2:int}"
+      "alias ${1:NewTypeName} as ${2:TargetType}",
+      "${0}"
     ],
-    "description": "Alias estructural transparente"
+    "description": "Declare a type alias (alias)"
   },
-  "Seal (newtype nominal)": {
-    "prefix": "seal",
+  "Weave Function": {
+    "prefix": "weave",
     "body": [
-      "seal ${1:UserId} as ${2:int}"
+      "weave ${1:name} with ${2:a as int, b as int} into ${3:int}:",
+      "    return ${4:a + b}",
+      "    ${0}"
     ],
-    "description": "Newtype fuerte: exige conversiones explícitas con `to`"
+    "description": "Declare a function (weave)"
   },
-  "Handle opaco": {
-    "prefix": "opaque",
+  "Generic Weave Function": {
+    "prefix": "weave_gen",
     "body": [
-      "alias ${1:Buffer} as opaque"
+      "weave ${1:name} shard ${2:T} with ${3:item as T} into ${4:T}:",
+      "    return ${3:item}",
+      "    ${0}"
     ],
-    "description": "Handle C incompleto, usado siempre tras `ref to`"
+    "description": "Declare a generic function with type parameter (shard)"
   },
-  "Alias de puntero a función": {
-    "prefix": "fnalias",
+  "Inline Weave Function": {
+    "prefix": "weave_inline",
     "body": [
-      "alias ${1:Handler} as weave with ${2:x} as int into ${3:void}"
+      "inline weave ${1:name} with ${2:a as int} into ${3:int}:",
+      "    return ${4:a * 2}",
+      "    ${0}"
     ],
-    "description": "Alias de tipo función (`FnType`)"
+    "description": "Declare an inlined function (inline weave)"
   },
-  "Binding inmutable tipado (let)": {
-    "prefix": "let",
+  "External C Declaration": {
+    "prefix": "declare",
     "body": [
-      "let ${1:name} as ${2:string} is ${3:valor}"
+      "declare ${1:c_function_name} with ${2:arg as int} into ${3:void}",
+      "${0}"
     ],
-    "description": "Binding local inmutable con tipo explícito"
+    "description": "Declare an external C function binding"
   },
-  "Binding inmutable inferido (let)": {
-    "prefix": "letin",
-    "body": [
-      "let ${1:name} is ${2:valor}"
-    ],
-    "description": "Binding local inmutable con tipo inferido"
-  },
-  "Variable mutable tipada (var)": {
-    "prefix": "var",
-    "body": [
-      "var ${1:name} as ${2:int} is ${3:0}"
-    ],
-    "description": "Variable local mutable con tipo explícito"
-  },
-  "Variable mutable inferida (var)": {
-    "prefix": "varin",
-    "body": [
-      "var ${1:name} is ${2:valor}"
-    ],
-    "description": "Variable local mutable con tipo inferido"
-  },
-  "Binding maybe (some)": {
-    "prefix": "letmaybe",
-    "body": [
-      "var ${1:cfg} as maybe ${2:Config} is some ${3:valor}"
-    ],
-    "description": "Binding de un `maybe T` presente (el tipo lo infiere el valor)"
-  },
-  "Desestructuración (let)": {
-    "prefix": "destructlet",
-    "body": [
-      "let (${1:x}, ${2:y}) is ${3:point_value}"
-    ],
-    "description": "Desestructuración de rune, array, slice o list"
-  },
-  "Desestructuración tipada (var)": {
-    "prefix": "destructvar",
-    "body": [
-      "var (${1:id}, ${2:label}) as (${3:int}, ${4:string}) is ${5:user_record}"
-    ],
-    "description": "Desestructuración mutable con tipo por elemento"
-  },
-  "Desestructuración de tupla": {
-    "prefix": "destructtuple",
-    "body": [
-      "let (${1:cociente}, ${2:ok}) is calling ${3:divide} with ${4:10}, ${5:2}"
-    ],
-    "description": "Desestructuración de un retorno múltiple (tupla)"
-  },
-  "Constante de módulo (const)": {
-    "prefix": "const",
-    "body": [
-      "const ${1:MAX_DEPTH} as ${2:int} is ${3:64}"
-    ],
-    "description": "Constante top-level plegada en compile-time (nunca `let`/`var`)"
-  },
-  "Variable estática de función (static var)": {
-    "prefix": "static",
-    "body": [
-      "static var ${1:counter} as ${2:int} is ${3:0}"
-    ],
-    "description": "Estado persistente entre llamadas (patrón de módulo con estado)"
-  },
-  "Constructor some": {
-    "prefix": "some",
-    "body": [
-      "some ${1:valor}"
-    ],
-    "description": "Constructor de `maybe T` con valor presente"
-  },
-  "Ausencia (maybe none)": {
-    "prefix": "maybenone",
-    "body": [
-      "maybe none"
-    ],
-    "description": "Constructor de `maybe T` vacío"
-  },
-  "Valor por defecto (donum)": {
-    "prefix": "donum",
-    "body": [
-      "donum ${1:T}"
-    ],
-    "description": "Valor cero/por defecto de un tipo (compound literal de C)"
-  },
-  "Asignación (set)": {
-    "prefix": "set",
-    "body": [
-      "set ${1:target} is ${2:valor}"
-    ],
-    "description": "Reasignación de un objetivo mutable"
-  },
-  "Asignación de campo en builder (set .)": {
-    "prefix": "setdot",
-    "body": [
-      "set .${1:campo} is ${2:valor}"
-    ],
-    "description": "Asignación de campo dentro de un bloque `with:`"
-  },
-  "Asignación por puntero (set self->)": {
-    "prefix": "setarrow",
-    "body": [
-      "set self->${1:campo} is ${2:valor}"
-    ],
-    "description": "Mutación de un campo de `self` dentro de un método"
-  },
-  "Asignación por índice (set at)": {
-    "prefix": "setat",
-    "body": [
-      "set ${1:items} at (${2:i} + 1) is ${3:valor}"
-    ],
-    "description": "Asignación a un contenedor indexado (los paréntesis del índice importan)"
-  },
-  "Asignación desreferenciada (set essence of)": {
-    "prefix": "setessence",
-    "body": [
-      "set essence of ${1:ptr} is ${2:valor}"
-    ],
-    "description": "Escritura a través de un puntero (`*ptr = valor`)"
-  },
-  "Asignación compuesta (+=)": {
-    "prefix": "setadd",
-    "body": [
-      "set ${1:counter} += ${2:1}"
-    ],
-    "description": "Asignación compuesta numérica (+=); nunca con strings"
-  },
-  "Asignación compuesta (-=)": {
-    "prefix": "setsub",
-    "body": [
-      "set ${1:total} -= ${2:fee}"
-    ],
-    "description": "Asignación compuesta numérica (-=)"
-  },
-  "Asignación compuesta (*=)": {
-    "prefix": "setmul",
-    "body": [
-      "set ${1:acc} *= ${2:factor}"
-    ],
-    "description": "Asignación compuesta numérica (*=)"
-  },
-  "Asignación compuesta (/=)": {
-    "prefix": "setdiv",
-    "body": [
-      "set ${1:acc} /= ${2:n}"
-    ],
-    "description": "Asignación compuesta numérica (/=)"
-  },
-  "Asignación compuesta (%=)": {
-    "prefix": "setmod",
-    "body": [
-      "set ${1:acc} %= ${2:n}"
-    ],
-    "description": "Asignación compuesta de módulo (%=), solo enteros"
-  },
-  "Asignación compuesta (&=)": {
-    "prefix": "setband",
-    "body": [
-      "set ${1:flags} &= ${2:0x0F}"
-    ],
-    "description": "Asignación compuesta bit a bit (&=)"
-  },
-  "Asignación compuesta (|=)": {
-    "prefix": "setbor",
-    "body": [
-      "set ${1:flags} |= ${2:0x08}"
-    ],
-    "description": "Asignación compuesta bit a bit (|=)"
-  },
-  "Asignación compuesta (^=)": {
-    "prefix": "setbxor",
-    "body": [
-      "set ${1:flags} ^= ${2:0x01}"
-    ],
-    "description": "Asignación compuesta bit a bit (^=)"
-  },
-  "Asignación compuesta (<<=)": {
-    "prefix": "setshl",
-    "body": [
-      "set ${1:mask} <<= ${2:2}"
-    ],
-    "description": "Asignación compuesta de desplazamiento (<<=)"
-  },
-  "Asignación compuesta (>>=)": {
-    "prefix": "setshr",
-    "body": [
-      "set ${1:mask} >>= ${2:2}"
-    ],
-    "description": "Asignación compuesta de desplazamiento (>>=)"
-  },
-  "Condicional if": {
-    "prefix": "if",
-    "body": [
-      "if ${1:cond}:",
-      "    $0"
-    ],
-    "description": "Condicional `if`"
-  },
-  "Condicional if / else": {
-    "prefix": "ifelse",
-    "body": [
-      "if ${1:cond}:",
-      "    ${2:...}",
-      "else:",
-      "    $0"
-    ],
-    "description": "Condicional `if` / `else`"
-  },
-  "If con binding de maybe": {
-    "prefix": "ifmaybe",
-    "body": [
-      "if ${1:v} as ${2:Config} is ${3:maybe_val}:",
-      "    $0"
-    ],
-    "description": "Desempaqueta un `maybe T` con binding tipado (forma Pengunic)"
-  },
-  "Expresión ternaria (if then else)": {
-    "prefix": "ifexpr",
-    "body": [
-      "if ${1:score >= 100} then ${2:\"alto\"} else ${3:\"bajo\"}"
-    ],
-    "description": "Expresión `if ... then ... else ...` en una línea"
-  },
-  "If en posición de valor": {
-    "prefix": "ifvalue",
-    "body": [
-      "let ${1:label} is if ${2:score >= 100}:",
-      "    ${3:\"alto\"}",
-      "else:",
-      "    ${4:\"bajo\"}"
-    ],
-    "description": "Bloque `if` que produce un valor"
-  },
-  "Condicional unless": {
-    "prefix": "unless",
-    "body": [
-      "unless ${1:cond}:",
-      "    $0"
-    ],
-    "description": "`unless` equivale a `if not cond`"
-  },
-  "Condicional unless / else": {
-    "prefix": "unlesselse",
-    "body": [
-      "unless ${1:cond}:",
-      "    ${2:...}",
-      "else:",
-      "    $0"
-    ],
-    "description": "`unless` con rama `else`"
-  },
-  "Bucle while": {
-    "prefix": "while",
-    "body": [
-      "while ${1:cond}:",
-      "    $0"
-    ],
-    "description": "Bucle `while`"
-  },
-  "Bucle for (in)": {
-    "prefix": "for",
-    "body": [
-      "for ${1:item} in ${2:coleccion}:",
-      "    $0"
-    ],
-    "description": "Iteración sobre array, list, slice, string, map o rango"
-  },
-  "Bucle for-in": {
-    "prefix": "forin",
-    "body": [
-      "for ${1:item} in ${2:coleccion}:",
-      "    $0"
-    ],
-    "description": "Iteración sobre una colección"
-  },
-  "Bucle for indexado": {
-    "prefix": "foridx",
-    "body": [
-      "for ${1:i}, ${2:item} in ${3:coleccion}:",
-      "    $0"
-    ],
-    "description": "Iteración con índice (o `_` para descartarlo)"
-  },
-  "Bucle for-from (rango por índices)": {
-    "prefix": "forfrom",
-    "body": [
-      "for ${1:i} from ${2:0} to ${3:10}:",
-      "    $0"
-    ],
-    "description": "Rango numérico semiabierto `[0, 10)`"
-  },
-  "Bucle for con step": {
-    "prefix": "forstep",
-    "body": [
-      "for ${1:i} from ${2:10} to ${3:0} step ${4:-1}:",
-      "    $0"
-    ],
-    "description": "Rango numérico con paso (admite `step` negativo)"
-  },
-  "Bucle for sobre un rango": {
-    "prefix": "forrange",
-    "body": [
-      "for ${1:i} in ${2:1} to ${3:5}:",
-      "    $0"
-    ],
-    "description": "Iteración sobre un rango `a to b`"
-  },
-  "Comprensión de lista": {
-    "prefix": "forcomp",
-    "body": [
-      "for ${1:x} in ${2:nums} then ${3:x * x}"
-    ],
-    "description": "List comprehension `for ... then ...`"
-  },
-  "Comprensión con filtro": {
-    "prefix": "forcompwhen",
-    "body": [
-      "for ${1:x} in ${2:nums} when ${3:x % 2 == 0} then ${4:x}"
-    ],
-    "description": "List comprehension filtrada `for ... when ... then ...`"
-  },
-  "Pattern matching (judge)": {
-    "prefix": "judge",
-    "body": [
-      "judge ${1:estado}:",
-      "    when ${2:Phase.Idle} -> ${3:\"idle\"}",
-      "    when ${4:Phase.Fighting} -> ${5:\"fighting\"}",
-      "    else -> ${6:\"?\"}"
-    ],
-    "description": "Coincidencia de patrones exhaustiva"
-  },
-  "Rama de judge (when ->)": {
-    "prefix": "when",
-    "body": [
-      "when ${1:Phase.Idle} -> ${2:\"idle\"}"
-    ],
-    "description": "Rama de un `judge` (también sirve para literales)"
-  },
-  "Rama de judge con payload": {
-    "prefix": "whenpayload",
-    "body": [
-      "when ${1:Status.Ok} with ${2:value} -> ${3:value + 1}"
-    ],
-    "description": "Extrae la carga útil de una variante de `omen`"
-  },
-  "Rama de judge con guarda": {
-    "prefix": "whenguard",
-    "body": [
-      "when ${1:Number.Val} with ${2:n} if ${3:n > 0} -> ${4:\"positivo\"}"
-    ],
-    "description": "Patrón con guarda `if <cond>`"
-  },
-  "Bloque de valor (do:)": {
-    "prefix": "do",
-    "body": [
-      "do:",
-      "    $0"
-    ],
-    "description": "Bloque de valor: evalúa a su última expresión"
-  },
-  "Bloque unsafe": {
-    "prefix": "unsafe",
-    "body": [
-      "unsafe:",
-      "    $0"
-    ],
-    "description": "Opt-out de comprobaciones de límites (emite el warning W0007)"
-  },
-  "Builder with: (valor nuevo)": {
-    "prefix": "withblock",
-    "body": [
-      "var ${1:p} as ${2:Point} with:",
-      "    set .${3:x} is ${4:10}",
-      "    set .${5:y} is ${6:20}",
-      "    $0"
-    ],
-    "description": "Construcción de un `rune` con bloque `with:`"
-  },
-  "Builder with target (mutación)": {
-    "prefix": "withtarget",
-    "body": [
-      "with ${1:scores}:",
-      "    calling .${2:push} with ${3:10}",
-      "    $0"
-    ],
-    "description": "Mutación in-place de un valor o colección existente"
-  },
-  "Builder with sobre colección": {
-    "prefix": "withcol",
-    "body": [
-      "with ${1:coleccion}:",
-      "    calling .${2|push,put,remove,clear|} with ${3:item}",
-      "    $0"
-    ],
-    "description": "Bloque `with` con métodos abreviados de contenedor"
-  },
-  "Builder with anidado": {
-    "prefix": "withnested",
-    "body": [
-      "set .${1:address} is with:",
-      "    set .${2:street} is ${3:\"123 Main St\"}",
-      "    set .${4:city} is ${5:\"Madrid\"}",
-      "    $0"
-    ],
-    "description": "Constructor `with:` anidado (infiere el tipo destino)"
-  },
-  "Literal de struct en una línea": {
-    "prefix": "withlit",
-    "body": [
-      "with ${1:name} is ${2:\"Ada\"}, ${3:hp} is ${4:100}"
-    ],
-    "description": "Literal de struct con campos explícitos"
-  },
-  "Literal de struct corto": {
-    "prefix": "withshort",
-    "body": [
-      "with ${1:name}, ${2:hp}"
-    ],
-    "description": "Forma corta: el campo toma el binding del mismo nombre (no convierte tipos)"
-  },
-  "Literal de mapa por indentación": {
-    "prefix": "mapindent",
-    "body": [
-      "var ${1:lookup} as map of string to int is:",
-      "    \"${2:one}\": 1",
-      "    \"${3:two}\": 2"
-    ],
-    "description": "Literal de mapa con sintaxis de bloque indentado"
-  },
-  "Literal de struct por indentación": {
-    "prefix": "structindent",
-    "body": [
-      "var ${1:player} as ${2:Player} is:",
-      "    name is ${3:\"Ada\"}",
-      "    hp is ${4:100}"
-    ],
-    "description": "Literal de struct con sintaxis de bloque indentado"
-  },
-  "Literal de array por indentación": {
-    "prefix": "arrayindent",
-    "body": [
-      "var ${1:grid} as array of array of int with size ${2:2} with size ${3:3} is:",
-      "    ${4:1}, ${5:2}, ${6:3}",
-      "    ${7:4}, ${8:5}, ${9:6}"
-    ],
-    "description": "Array multidimensional con sintaxis de bloque indentado"
-  },
-  "Llamada con argumentos (calling with)": {
+  "Calling Function": {
     "prefix": "calling",
     "body": [
-      "calling ${1:funcion} with ${2:args}"
+      "calling ${1:function_name} with ${2:args}",
+      "${0}"
     ],
-    "description": "Llamada a función o método con argumentos"
+    "description": "Invoke a function or method with calling"
   },
-  "Llamada sin argumentos (calling)": {
-    "prefix": "call",
+  "Calling Generic Function": {
+    "prefix": "calling_gen",
     "body": [
-      "calling ${1:funcion}"
+      "calling ${1:function_name} of ${2:type} with ${3:args}",
+      "${0}"
     ],
-    "description": "Llamada sin argumentos (`calling` es obligatorio)"
+    "description": "Invoke a generic function specialized with of"
   },
-  "Llamada con argumento de tipo (of)": {
-    "prefix": "callingof",
+  "Enchanting Methods Block": {
+    "prefix": "enchanting",
     "body": [
-      "calling ${1:memoria.alloc_array} of ${2:int} with ${3:n}"
+      "enchanting ${1:TypeName}:",
+      "    weave ${2:method_name} with ${3:arg as int} into ${4:void}:",
+      "        set self->${5:field} is ${3:arg}",
+      "        ${0}"
     ],
-    "description": "Argumento de tipo explícito cuando la inferencia no puede verlo"
+    "description": "Attach receiver methods to a type (enchanting)"
   },
-  "Llamada con argumentos con nombre": {
-    "prefix": "callingnamed",
+  "With Scoped Mutation Block": {
+    "prefix": "with",
     "body": [
-      "calling ${1:greet} with ${2:name} is ${3:\"Ada\"}, ${4:times} is ${5:2}"
+      "with ${1:target}:",
+      "    set ${2:field1} is ${3:value1}",
+      "    set ${4:field2} is ${5:value2}",
+      "    ${0}"
     ],
-    "description": "Argumentos con nombre (`name is valor`)"
+    "description": "Scoped field access with block"
   },
-  "Cadena de métodos multilínea": {
-    "prefix": "chain",
+  "Variable Declaration (Mutable)": {
+    "prefix": "var",
     "body": [
-      "calling ${1:raw}",
-      "    .${2:trim}",
-      "    .${3:lower}",
-      "    .${4:replace} with ${5:\" \", \"-\"}"
+      "var ${1:name} as ${2:int} is ${3:0}",
+      "${0}"
     ],
-    "description": "Cadena de métodos: un eslabón por línea; el `with` es del último"
+    "description": "Declare a mutable local variable (var)"
   },
-  "Liberar memoria (banish)": {
-    "prefix": "banish",
+  "Binding Declaration (Immutable)": {
+    "prefix": "let",
     "body": [
-      "banish ${1:ptr}"
+      "let ${1:name} as ${2:int} is ${3:0}",
+      "${0}"
     ],
-    "description": "Liberación explícita de memoria del heap (nunca sobre vistas)"
+    "description": "Declare an immutable local binding (let)"
   },
-  "Defer statement": {
-    "prefix": "defer",
+  "Constant Declaration (Top-Level)": {
+    "prefix": "const",
     "body": [
-      "defer ${1:sentencia}"
+      "const ${1:NAME} as ${2:int} is ${3:0}",
+      "${0}"
     ],
-    "description": "Ejecución diferida al salir del ámbito (LIFO)"
+    "description": "Declare a top-level constant (const)"
   },
-  "Defer banish": {
-    "prefix": "deferbanish",
+  "Set Mutation": {
+    "prefix": "set",
     "body": [
-      "defer banish ${1:ptr}"
+      "set ${1:variable} is ${2:value}",
+      "${0}"
     ],
-    "description": "Libera al salir del ámbito (el idioma canónico de limpieza)"
+    "description": "Mutate a variable with set"
   },
-  "Defer de cleanup de C": {
-    "prefix": "defercall",
+  "If Statement": {
+    "prefix": "if",
     "body": [
-      "defer calling ${1:Tipo.release} with ${2:recurso}"
+      "if ${1:condition}:",
+      "    ${0}"
     ],
-    "description": "Recursos de C se liberan con SU cleanup, no con `banish`"
+    "description": "If conditional statement"
   },
-  "Errdefer statement": {
-    "prefix": "errdefer",
+  "If-Else Statement": {
+    "prefix": "ifelse",
     "body": [
-      "errdefer ${1:sentencia}"
+      "if ${1:condition}:",
+      "    ${2:pass}",
+      "else:",
+      "    ${0}"
     ],
-    "description": "Limpieza solo en la ruta de retorno de error"
+    "description": "If-else conditional statement"
   },
-  "Errdefer banish": {
-    "prefix": "errdeferbanish",
+  "Unless Statement": {
+    "prefix": "unless",
     "body": [
-      "errdefer banish ${1:ptr}"
+      "unless ${1:condition}:",
+      "    ${0}"
     ],
-    "description": "Libera solo si la función termina devolviendo error"
+    "description": "Unless negative conditional statement"
   },
-  "Propagación de errores (try)": {
+  "For In Loop": {
+    "prefix": "for_in",
+    "body": [
+      "for ${1:item} in ${2:collection}:",
+      "    ${0}"
+    ],
+    "description": "For-in collection iteration loop"
+  },
+  "For Range Loop": {
+    "prefix": "for_range",
+    "body": [
+      "for ${1:i} from ${2:0} to ${3:10}:",
+      "    ${0}"
+    ],
+    "description": "For from-to integer range loop"
+  },
+  "For Range Loop with Step": {
+    "prefix": "for_step",
+    "body": [
+      "for ${1:i} from ${2:0} to ${3:10} step ${4:2}:",
+      "    ${0}"
+    ],
+    "description": "For from-to loop with custom step"
+  },
+  "For Comprehension": {
+    "prefix": "for_comp",
+    "body": [
+      "for ${1:x} in ${2:collection} when ${3:condition} then ${4:expression}"
+    ],
+    "description": "For comprehension expression"
+  },
+  "While Loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition}:",
+      "    ${0}"
+    ],
+    "description": "While loop statement"
+  },
+  "Judge Pattern Match": {
+    "prefix": "judge",
+    "body": [
+      "judge ${1:expr}:",
+      "    when ${2:pattern} -> ${3:result}",
+      "    else -> ${0}"
+    ],
+    "description": "Pattern matching judge expression"
+  },
+  "Try Expression": {
     "prefix": "try",
     "body": [
-      "try calling ${1:funcion} with ${2:args}"
+      "try ${1:fallible_expr}"
     ],
-    "description": "Desempaqueta o propaga el fallo; exige retorno `maybe`/`result`"
+    "description": "Unwrap a Result or propagate error with try"
   },
-  "Fallback (or else)": {
-    "prefix": "orelse",
+  "Or Else Fallback": {
+    "prefix": "or_else",
     "body": [
-      "${1:maybe_val} or else ${2:fallback}"
+      "${1:expr} or else ${2:fallback_value}"
     ],
-    "description": "Valor o alternativa perezosa si falta o falla"
+    "description": "Fallback value expression with or else"
   },
-  "Retorno temprano (or return)": {
-    "prefix": "orreturn",
+  "Or Return Guard": {
+    "prefix": "or_return",
     "body": [
-      "${1:expr} or return ${2:error_val}"
+      "${1:expr} or return ${2:early_exit_value}"
     ],
-    "description": "Devuelve de inmediato y ejecuta `defer`/`errdefer`"
+    "description": "Early return guard with or return"
   },
-  "Bloque de fallo (or:)": {
-    "prefix": "orblock",
+  "Defer Statement": {
+    "prefix": "defer",
     "body": [
-      "${1:calling parse_config with raw} or:",
-      "    calling spark.eprintln with \"fallo: {error}\"",
-      "    $0"
+      "defer:",
+      "    ${0}"
     ],
-    "description": "Manejo rico del fallo; `error` solo existe dentro del bloque"
+    "description": "Execute cleanup at scope exit (defer)"
   },
-  "Dirección (sigil of)": {
+  "Errdefer Statement": {
+    "prefix": "errdefer",
+    "body": [
+      "errdefer:",
+      "    ${0}"
+    ],
+    "description": "Execute cleanup only when returning an error (errdefer)"
+  },
+  "Banish Memory Deallocation": {
+    "prefix": "banish",
+    "body": [
+      "banish ${1:ptr}",
+      "${0}"
+    ],
+    "description": "Explicitly free heap-allocated memory (banish)"
+  },
+  "Sigil Address-of Reference": {
     "prefix": "sigil",
     "body": [
       "sigil of ${1:variable}"
     ],
-    "description": "Toma la dirección de un lvalue (`&x`)"
+    "description": "Take address/pointer reference of variable (&)"
   },
-  "Desreferencia (essence of)": {
+  "Essence Dereference": {
     "prefix": "essence",
     "body": [
-      "essence of ${1:ptr}"
+      "essence of ${1:pointer}"
     ],
-    "description": "Desreferencia un puntero (`*ptr`)"
+    "description": "Dereference a pointer value (*)"
   },
-  "Vista de bytes (bytes of)": {
-    "prefix": "bytesof",
-    "body": [
-      "bytes of ${1:str}"
-    ],
-    "description": "Préstamo de bytes: `ref to frozen byte` para string, `ref to byte` para arrays"
-  },
-  "Conversión insegura (transmute)": {
+  "Transmute Memory Cast": {
     "prefix": "transmute",
     "body": [
-      "transmute ${1:valor} to ${2:ref to void}"
+      "transmute ${1:expr} to ${2:target_type}"
     ],
-    "description": "Reinterpretación a nivel de bits; siempre emite el warning W0001"
+    "description": "Raw bitwise memory reinterpretation"
   },
-  "Tamaño de un tipo (size of)": {
+  "Size Of Expression": {
     "prefix": "sizeof",
     "body": [
-      "size of ${1:Tipo}"
+      "size of ${1:type}"
     ],
-    "description": "Tamaño en bytes en compile-time (devuelve `usize`)"
+    "description": "Get size of a type in bytes (sizeof)"
   },
-  "Byte de un carácter (ord)": {
-    "prefix": "ord",
-    "body": [
-      "ord ${1:\"A\"}"
-    ],
-    "description": "Valor del byte de una cadena de un carácter"
-  },
-  "Carácter desde un byte (chr)": {
-    "prefix": "chr",
-    "body": [
-      "chr ${1:65}"
-    ],
-    "description": "Cadena de un carácter a partir de un código 0–255"
-  },
-  "Reserva genérica (memoria.alloc)": {
-    "prefix": "memalloc",
-    "body": [
-      "calling memoria.alloc of ${1:T}"
-    ],
-    "description": "Reserva un valor del heap con `std.memoria` (zeroed por defecto)"
-  },
-  "Reserva de array (memoria.alloc_array)": {
-    "prefix": "memallocarray",
-    "body": [
-      "var ${1:buf} as ref to ${2:int} is calling memoria.alloc_array of ${2:int} with ${3:n}",
-      "defer banish ${1:buf}"
-    ],
-    "description": "Array del heap con liberación diferida"
-  },
-  "Rellenar memoria (memoria.fill)": {
-    "prefix": "memfill",
-    "body": [
-      "calling memoria.fill of ${1:int} with ${2:buf}, ${3:7}, ${4:n}"
-    ],
-    "description": "Relleno tipado de un búfer reservado con `std.memoria`"
-  },
-  "Bloque de test": {
-    "prefix": "test",
-    "body": [
-      "test \"${1:descripcion del caso}\":",
-      "    $0"
-    ],
-    "description": "Bloque de prueba unitaria nativo (`pengu test`)"
-  },
-  "Aserción de test (ward)": {
-    "prefix": "testassert",
-    "body": [
-      "calling ward.assert_eq_int with ${1:actual}, ${2:esperado}"
-    ],
-    "description": "Aserción de `std.ward` dentro de un bloque `test`"
-  },
-  "Compilación condicional (when)": {
-    "prefix": "whencc",
-    "body": [
-      "when ${1:os == \"linux\"}:",
-      "    $0"
-    ],
-    "description": "`when` de compile-time (declaraciones o sentencias)"
-  },
-  "Cadena when / else when / else": {
-    "prefix": "whenchain",
-    "body": [
-      "when ${1:os == \"windows\"}:",
-      "    ${2:...}",
-      "else when ${3:os == \"linux\"}:",
-      "    ${4:...}",
-      "else:",
-      "    $0"
-    ],
-    "description": "Cadena de compilación condicional con rama de reserva"
-  },
-  "When de expresión (ternario)": {
-    "prefix": "whenexpr",
-    "body": [
-      "when ${1:arch == \"x64\"} then ${2:8192} else ${3:4096}"
-    ],
-    "description": "Ternario evaluado en compile-time"
-  },
-  "When debug": {
-    "prefix": "whendebug",
-    "body": [
-      "when debug:",
-      "    $0"
-    ],
-    "description": "Bloque compilado solo con el perfil `debug`"
-  },
-  "When defined(...)": {
-    "prefix": "whendefined",
-    "body": [
-      "when defined(${1:FEATURE}):",
-      "    $0"
-    ],
-    "description": "Compilación condicional según un `-D NAME`"
-  },
-  "Atributo @noreturn": {
-    "prefix": "attrnoreturn",
-    "body": [
-      "@noreturn",
-      "weave ${1:fail_hard} with ${2:msg} as string into void:",
-      "    calling spark.eprintln with ${2:msg}",
-      "    calling spark.exit with 1"
-    ],
-    "description": "Weave `into void` que nunca retorna (exige garantía real)"
-  },
-  "Atributo @export": {
-    "prefix": "attrexport",
-    "body": [
-      "@export(\"pengu_${1:myapp}_${2:add}\")",
-      "weave ${3:add} with a as int, b as int into int:",
-      "    return a + b"
-    ],
-    "description": "Fija el símbolo C emitido; usa prefijo `pengu_<módulo>_`"
-  },
-  "Atributo @deprecated": {
-    "prefix": "attrdeprecated",
-    "body": [
-      "@deprecated(\"usa ${1:el_reemplazo} en su lugar\")"
-    ],
-    "description": "Marca un símbolo como obsoleto con motivo y reemplazo"
-  },
-  "Atributo @inline": {
-    "prefix": "attrinline",
-    "body": [
-      "@inline"
-    ],
-    "description": "Fuerza la inclusión en línea en el C generado"
-  },
-  "Atributo @cold": {
-    "prefix": "attrcold",
-    "body": [
-      "@cold"
-    ],
-    "description": "Marca una ruta fría para el optimizador de C"
-  },
-  "Atributo @packed": {
-    "prefix": "attrpacked",
-    "body": [
-      "@packed"
-    ],
-    "description": "Elimina el relleno del `rune` (solo en fronteras binarias)"
-  },
-  "Atributo @align": {
-    "prefix": "attralign",
-    "body": [
-      "@align(${1:32})"
-    ],
-    "description": "Fija la alineación (potencia de dos entre 1 y 128)"
-  },
-  "Importar módulo": {
+  "Import Module": {
     "prefix": "import",
     "body": [
-      "import ${1:std.spark}"
+      "import ${1:std.spark}",
+      "${0}"
     ],
-    "description": "Importación de módulo"
+    "description": "Import a PenguScript module"
   },
-  "Importar con alias": {
-    "prefix": "importas",
-    "body": [
-      "import ${1:std.tally} as ${2:tl}"
-    ],
-    "description": "Importación con alias (solo si colisiona o es muy largo)"
-  },
-  "Incluir cabecera de C": {
+  "Include C Header": {
     "prefix": "include",
     "body": [
-      "include \"${1:header.h}\""
+      "include \"${1:stdio.h}\"",
+      "${0}"
     ],
-    "description": "Inclusión de cabecera de C (`#include`)"
+    "description": "Include an external C header file"
   },
-  "Enlazar librería de C": {
+  "Link C Library": {
     "prefix": "link",
     "body": [
-      "link \"${1:lib}\""
+      "link \"${1:m}\"",
+      "${0}"
     ],
-    "description": "Directiva de enlazado de una librería de C"
+    "description": "Link an external C library"
   },
-  "Prefijo C del módulo (insignia)": {
-    "prefix": "insignia",
-    "body": [
-      "insignia ${1:modulo}_"
-    ],
-    "description": "Prefija los símbolos C del módulo (evita colisiones)"
-  },
-  "Print integrado": {
-    "prefix": "print",
-    "body": [
-      "calling print with \"${1:mensaje}\\n\""
-    ],
-    "description": "Builtin `print` del compilador (se traduce a `printf`)"
-  },
-  "Println (std.spark)": {
+  "Spark Printline": {
     "prefix": "println",
     "body": [
-      "calling spark.println with \"${1:mensaje}\""
+      "calling spark.println with \"${1:message}\"",
+      "${0}"
     ],
-    "description": "Imprime con salto de línea mediante `std.spark`"
+    "description": "Print formatted string with newline using std.spark"
   },
-  "Print sin salto (std.spark)": {
-    "prefix": "printspark",
+  "Ward Assert True": {
+    "prefix": "assert_true",
     "body": [
-      "calling spark.print with \"${1:mensaje}\""
+      "calling ward.assert_true with ${1:condition}",
+      "${0}"
     ],
-    "description": "Imprime sin salto de línea mediante `std.spark`"
+    "description": "Assert condition is true using std.ward"
   },
-  "Print a stderr (std.spark)": {
-    "prefix": "eprintln",
+  "Ward Assert Equal Int": {
+    "prefix": "assert_eq_int",
     "body": [
-      "calling spark.eprintln with \"${1:mensaje}\""
+      "calling ward.assert_eq_int with ${1:actual}, ${2:expected}",
+      "${0}"
     ],
-    "description": "Imprime en stderr mediante `std.spark`"
+    "description": "Assert integer equality using std.ward"
   },
-  "Interpolación de cadena": {
-    "prefix": "interp",
+  "Ward Assert Equal String": {
+    "prefix": "assert_eq_string",
     "body": [
-      "\"${1:texto}: {${2:valor}}\""
+      "calling ward.assert_eq_string with ${1:actual}, ${2:expected}",
+      "${0}"
     ],
-    "description": "Interpolación `{expr}`: la única forma de componer strings"
+    "description": "Assert string equality using std.ward"
   },
-  "Asset embebido como string (arca)": {
-    "prefix": "arcastr",
+  "Insignia Module Prefix": {
+    "prefix": "insignia",
     "body": [
-      "calling arca.string with \"${1:ui/index.html}\""
+      "insignia ${1:prefix_}",
+      "${0}"
     ],
-    "description": "Copia con posesión del recurso embebido (libérala con `banish`)"
+    "description": "Set a module prefix for C code generation (insignia)"
   },
-  "Asset embebido como puntero (arca)": {
-    "prefix": "arcaptr",
+  "Weave Variadic Function": {
+    "prefix": "weave_many",
     "body": [
-      "calling arca.ptr with \"${1:logo.png}\""
+      "weave ${1:name} with ${2:fixed_params}, ${3:variadic} as many ${4:int} into ${5:void}:",
+      "    for ${6:item} in ${3:variadic}:",
+      "        ${0}"
     ],
-    "description": "Puntero directo a `.rodata` (vista: nunca `banish`)"
+    "description": "Declare a variadic function with 'many' parameter"
   },
-  "Asset embebido como slice (arca)": {
-    "prefix": "arcabytes",
+  "Compile-time when block": {
+    "prefix": "when",
     "body": [
-      "calling arca.bytes with \"${1:logo.png}\""
+      "when ${1:os} == \"${2:windows}\":",
+      "    ${3:// active branch}",
+      "else:",
+      "    ${4:// inactive branch}",
+      "    ${0}"
     ],
-    "description": "Vista `slice of byte` sin posesión (nunca `banish`)"
+    "description": "Compile-time conditional statement (when)"
   },
-  "Tamaño de un asset (arca)": {
-    "prefix": "arcasize",
+  "Compile-time when expression": {
+    "prefix": "when_expr",
     "body": [
-      "calling arca.size with \"${1:logo.png}\""
+      "when ${1:os} == \"${2:windows}\" then ${3:value_a} else ${4:value_b}",
+      "${0}"
     ],
-    "description": "Tamaño en bytes del recurso embebido (0 si no existe)"
+    "description": "Compile-time conditional expression"
   },
-  "FFI: slice desde puntero": {
-    "prefix": "ffislice",
+  "Unit test (string name)": {
+    "prefix": "test",
     "body": [
-      "calling ffi.slice_from_ptr with ${1:ptr}, ${2:n}"
+      "test \"${1:does something}\":",
+      "    ${2:let result is calling add with 1, 2}",
+      "    ${0}"
     ],
-    "description": "Vista `slice` sobre un búfer de C (no propietaria)"
+    "description": "Integrated unit test block"
   },
-  "FFI: string desde char*": {
-    "prefix": "ffistr",
+  "Unit test (identifier name)": {
+    "prefix": "test_name",
     "body": [
-      "calling ffi.string_from_cstr with ${1:c_str}"
+      "test ${1:my_test}:",
+      "    ${2:calling print with \"test\"}",
+      "    ${0}"
     ],
-    "description": "Convierte un `char*` terminado en NUL en un `string` propio"
+    "description": "Integrated unit test with identifier name"
   },
-  "FFI: char* desde string": {
-    "prefix": "fficstr",
+  "Static function variable": {
+    "prefix": "static_var",
     "body": [
-      "calling ffi.cstr_from_string with ${1:pengu_str}"
+      "static var ${1:count} as int is ${2:0}",
+      "${0}"
     ],
-    "description": "Obtiene un `ref to char` sin posesión desde un `string`"
+    "description": "Function-static variable (persists between calls)"
   },
-  "FFI: bytes desde string": {
-    "prefix": "ffibytes",
+  "Map literal": {
+    "prefix": "map_lit",
     "body": [
-      "calling ffi.bytes_from_string with ${1:pengu_str}"
+      "let ${1:m} is { ${2:\"key\"}: ${3:value} }",
+      "${0}"
     ],
-    "description": "Vista de bytes sobre un `string` de PenguScript"
+    "description": "Map literal with string keys"
   },
-  "Docstring de módulo (##)": {
-    "prefix": "docmod",
+  "Import with alias": {
+    "prefix": "import_as",
     "body": [
-      "## ${1:modulo.pengu}",
-      "## ${2:Descripción de una línea del módulo.}",
-      "##",
-      "## ${3:Documentación extendida: qué resuelve, qué NO resuelve, invariantes,}",
-      "## ${4:notas de memoria y ejemplos de uso.}",
-      "##",
-      "## ## Ejemplo",
-      "## ```pengu",
-      "## import std.${5:modulo}",
-      "## calling ${5:modulo}.${6:do_thing} with 42",
-      "## ```"
+      "import ${1:std.spark} as ${2:sp}",
+      "${0}"
     ],
-    "description": "Docstring de módulo obligatorio, antes de cualquier directiva"
+    "description": "Import a module under an alias"
   },
-  "Docstring de función (##)": {
-    "prefix": "docfn",
+  "Indexed for loop": {
+    "prefix": "for_i",
     "body": [
-      "## ${1:Resumen de una línea.}",
-      "##",
-      "## ## Parámetros",
-      "## - `${2:param}`: ${3:descripción.}",
-      "##",
-      "## ## Retorno",
-      "## ${4:Descripción del valor devuelto y de su liberación.}",
-      "##",
-      "## ## Ejemplo",
-      "## ```pengu",
-      "## ${5:calling funcion with 42}",
-      "## ```"
+      "for ${1:i}, ${2:item} in ${3:collection}:",
+      "    ${0}"
     ],
-    "description": "Docstring de función con las secciones canónicas"
+    "description": "Iterate a collection with an index"
   },
-  "Docstring de tipo (##)": {
-    "prefix": "doctype",
+  "String-valued omen": {
+    "prefix": "omen_string",
     "body": [
-      "## ${1:Resumen del tipo.}",
-      "##",
-      "## ## Invariantes",
-      "## - ${2:campo} ${3:>= 0}.",
-      "##",
-      "## ## Memoria",
-      "## ${4:Qué campos poseen memoria y cómo liberarlos con `banish`.}"
+      "omen ${1:Color} with string:",
+      "    ${2:Red}",
+      "    ${3:Green}",
+      "    ${0}"
     ],
-    "description": "Docstring de `rune` / `omen` / `seal` con invariantes y memoria"
+    "description": "Omen whose variants map to string constants"
   },
-  "Docstring de memoria (##)": {
-    "prefix": "docmem",
-    "body": [
-      "## ## Memoria",
-      "## ${1:El valor devuelto es nuevo; libéralo con `banish`.}"
+  "Bytes Of String": {
+    "prefix": [
+      "bytes of",
+      "bytes"
     ],
-    "description": "Sección de memoria para documentar la propiedad"
-  },
-  "Docstring de antiquus (##)": {
-    "prefix": "docantiquus",
     "body": [
-      "## ${1:Resumen de lo que hace el C.}",
-      "##",
-      "## ## Motivo",
-      "## ${2:Motivo medible (benchmark, syscall, primitiva de CPU, ...).}",
-      "##",
-      "## ## Precondiciones",
-      "## - ${3:x} debe ser ${4:un entero de 32 bits}.",
-      "##",
-      "## ## Memoria",
-      "## ${5:No asigna memoria. No hay nada que liberar.}"
+      "bytes of ${1:my_string}"
     ],
-    "description": "Docstring obligatorio de un `antiquus` público"
+    "description": "Borrow a string's characters as a read-only byte pointer (ref to byte) for native C APIs"
   },
-  "Parsear JSON (std.json)": {
-    "prefix": "jsonparse",
-    "body": [
-      "var ${1:val} as JsonValue is calling json.parse with ${2:source}",
-      "defer banish ${1:val}"
+  "Some Maybe Wrap": {
+    "prefix": [
+      "some"
     ],
-    "description": "Parsear texto JSON estricto con std.json"
-  },
-  "Serializar JSON (std.json)": {
-    "prefix": "jsonstr",
     "body": [
-      "let ${1:json_text} is calling json.stringify with ${2:valor}"
+      "some ${1:value}"
     ],
-    "description": "Serializar a string JSON con std.json"
+    "description": "Wrap a value into a present maybe"
   },
-  "Petición HTTP (std.petitio)": {
-    "prefix": "httpreq",
+  "Do Block Expression": {
+    "prefix": "do",
+    "description": "Statement block expression (returns the last expression)",
     "body": [
-      "var req as Request is calling Request.new with \"${1:https://api.example.com}\"",
-      "defer banish req",
-      "var res as result of Response to HttpError is calling req.send",
-      "defer banish res",
-      "judge res:",
-      "    when Ok as r ->",
-      "        $0",
-      "    when Err as e ->",
-      "        calling whisper.error with e->message"
-    ],
-    "description": "Petición HTTP con std.petitio y manejo de memoria"
-  },
-  "Lanzar hilo (std.filum)": {
-    "prefix": "spawn",
-    "body": [
-      "calling filum.spawn with lambda into ${1:llamada}"
-    ],
-    "description": "Lanzar hilo concurrente con std.filum"
-  },
-  "Canal tipado (std.filum)": {
-    "prefix": "channel",
-    "body": [
-      "var ${1:chan} as Channel of ${2:int} is calling Channel.new with ${3:16}",
-      "defer banish ${1:chan}"
-    ],
-    "description": "Crear canal tipado concurrente con std.filum"
-  },
-  "StringBuilder (std.builder)": {
-    "prefix": "builder",
-    "body": [
-      "var ${1:sb} as StringBuilder is calling StringBuilder.new",
-      "defer banish ${1:sb}",
-      "calling ${1:sb}.append with \"${2:texto}\"",
-      "let ${3:resultado} is calling ${1:sb}.finish"
-    ],
-    "description": "Acumulador de strings O(1) amortizado con std.builder"
-  },
-  "Bolsa de diagnósticos (std.diagnostic)": {
-    "prefix": "diagbag",
-    "body": [
-      "var ${1:bag} as DiagnosticBag is calling DiagnosticBag.new",
-      "defer banish ${1:bag}",
-      "$0"
-    ],
-    "description": "Contenedor estructurado de diagnósticos con std.diagnostic"
-  },
-  "Aserción de igualdad para tests (std.trial)": {
-    "prefix": "asserteq",
-    "body": [
-      "calling trial.assert_eq shard ${1:int} with ${2:actual}, ${3:esperado}"
-    ],
-    "description": "Aserción de igualdad para tests con std.trial"
-  },
-  "Aserción booleana para tests (std.trial)": {
-    "prefix": "asserttrue",
-    "body": [
-      "calling trial.assert_true with ${1:condicion}, \"${2:mensaje}\""
-    ],
-    "description": "Aserción booleana para tests con std.trial"
-  },
-  "Desempaquetar maybe con contexto (if v as T is m)": {
-    "prefix": "ifas",
-    "body": [
-      "if ${1:v} as ${2:Tipo} is ${3:maybe_val}:",
+      "do:",
+      "    $1",
       "    $0"
-    ],
-    "description": "Desempaque idiomático Pengunic de maybe (§4.8)"
+    ]
   },
-  "Declaración inmutable con fallback (or else)": {
-    "prefix": "letelse",
+  "If Block Expression": {
+    "prefix": "ifx",
+    "description": "If/else block expression (each branch must end in a value of a common type)",
     "body": [
-      "let ${1:x} is ${2:expr} or else ${3:fallback}"
-    ],
-    "description": "Declaración let inmutable con fallback (or else)"
+      "if ${1:condition}:",
+      "    ${2:value}",
+      "else:",
+      "    ${3:other}",
+      "    $0"
+    ]
   },
-  "Declaración con retorno temprano (or return)": {
-    "prefix": "letret",
+  "Logical and/or": {
+    "prefix": "and-or",
+    "description": "Boolean condition with and/or (short-circuit)",
     "body": [
-      "let ${1:x} is ${2:expr} or return ${3:error_val}"
+      "if ${1:cond_a} ${2|and,or|} ${3:cond_b}:",
+      "    ${0}"
+    ]
+  },
+  "Compound assignment": {
+    "prefix": "setc",
+    "description": "Compound assignment (set x OP value)",
+    "body": [
+      "set ${1:x} ${2|+=,-=,*=,/=,%=,&=,|=,^=,<<=,>>=|} ${3:value}"
+    ]
+  },
+  "Lambda": {
+    "prefix": [
+      "lambda",
+      "lam"
     ],
-    "description": "Declaración con salida temprana ante fallo (or return)"
+    "description": "Lambda expression with one typed parameter",
+    "body": [
+      "lambda ${1:x as int} into ${2:x * 2}"
+    ]
+  },
+  "Lambda (multi-param)": {
+    "prefix": "lambda2",
+    "description": "Lambda expression with several typed parameters",
+    "body": [
+      "lambda ${1:a as int}, ${2:b as int} into ${3:a + b}"
+    ]
+  },
+  "Lambda (typed var)": {
+    "prefix": "lambda-var",
+    "description": "Bind a lambda to a variable with an explicit fn type",
+    "body": [
+      "var ${1:f} as weave with ${2:x as int} into ${3:int} is lambda ${2:x as int} into ${4:x * 2}"
+    ]
+  },
+  "If Maybe Binding": {
+    "prefix": [
+      "ifbind",
+      "iflet"
+    ],
+    "description": "Bind the present value of a maybe inside an if",
+    "body": [
+      "if ${1:v} as ${2:T} is ${3:opt}:",
+      "    ${0}"
+    ]
+  },
+  "Is Present Check": {
+    "prefix": "present",
+    "description": "Presence test on a maybe value",
+    "body": [
+      "if ${1:m} is present:",
+      "    ${0}"
+    ]
+  },
+  "Owned var": {
+    "prefix": "owned",
+    "body": [
+      "var ${1:name} is ${2:value}"
+    ],
+    "description": "Owned local (release it with 'banish' or 'defer banish')"
+  },
+  "Defer banish": {
+    "prefix": "deferbanish",
+    "body": [
+      "defer banish ${1:name}"
+    ],
+    "description": "Explicit LIFO cleanup of a heap local"
+  },
+  "Rune Struct Literal (Indented)": {
+    "prefix": "rune_indent",
+    "body": [
+      "var ${1:p} as ${2:Player} is:",
+      "    ${3:name}: ${4:\"Hero\"}",
+      "    ${5:hp}: ${6:100}",
+      "    ${0}"
+    ],
+    "description": "Initialize a rune struct using indented block syntax"
+  },
+  "Array 1D Literal (Indented)": {
+    "prefix": "array_indent",
+    "body": [
+      "var ${1:items} as array of ${2:i32} with size ${3:3} is:",
+      "    ${4:100}",
+      "    ${5:200}",
+      "    ${6:300}",
+      "    ${0}"
+    ],
+    "description": "Initialize a 1D array using indented block syntax"
+  },
+  "Array 2D Literal (Indented)": {
+    "prefix": "array2d_indent",
+    "body": [
+      "var ${1:grid} as array of array of ${2:i32} with size ${3:2} with size ${4:3} is:",
+      "    ${5:1, 2, 3}",
+      "    ${6:4, 5, 6}",
+      "    ${0}"
+    ],
+    "description": "Initialize a 2D array grid using indented block syntax"
+  },
+  "Map Literal (Indented)": {
+    "prefix": "map_indent",
+    "body": [
+      "var ${1:lookup} as map of string to ${2:int} is:",
+      "    \"${3:key1}\": ${4:1}",
+      "    \"${5:key2}\": ${6:2}",
+      "    ${0}"
+    ],
+    "description": "Initialize a map using indented block syntax"
+  },
+  "Or Block Initializer": {
+    "prefix": "or_block",
+    "body": [
+      "var ${1:value} is ${2:calling might_fail} or:",
+      "    ${3:calling spark.println with \"Operation failed\"}",
+      "    return ${4:1}",
+      "${0}"
+    ],
+    "description": "Unwrap failure handler using indented or: block"
+  },
+  "For Range Loop (to)": {
+    "prefix": "for_range_to",
+    "body": [
+      "for ${1:i} in ${2:0} to ${3:count}:",
+      "    ${0}"
+    ],
+    "description": "Iterate over a half-open range using `to` keyword"
+  },
+  "For Range Loop (..)": {
+    "prefix": "for_range_dots",
+    "body": [
+      "for ${1:i} in ${2:0}..${3:count}:",
+      "    ${0}"
+    ],
+    "description": "Iterate over a half-open range using `..` operator"
+  },
+  "Multiline Triple-Quoted String": {
+    "prefix": "str_triple",
+    "body": [
+      "let ${1:text} as string is \"\"\"",
+      "    ${2:first line}",
+      "    ${3:second line}",
+      "\"\"\"",
+      "${0}"
+    ],
+    "description": "Declare a multiline string with automatic indentation dedenting"
+  },
+  "Raw String": {
+    "prefix": "str_raw",
+    "body": [
+      "let ${1:raw_text} as string is r\"${2:raw\\path}\"${0}"
+    ],
+    "description": "Declare a raw string preserving literal backslashes without interpolation"
+  },
+  "Raw Multiline String": {
+    "prefix": "str_raw_triple",
+    "body": [
+      "let ${1:shader} as string is r\"\"\"",
+      "    ${2:// raw multiline shader/template content}",
+      "\"\"\"",
+      "${0}"
+    ],
+    "description": "Declare a raw multiline string with verbatim formatting"
+  },
+  "Concept Definition": {
+    "prefix": "concept",
+    "body": [
+      "concept ${1:Printable}:",
+      "    weave ${2:to_string} into string",
+      "    ${0}"
+    ],
+    "description": "Declare a concept (interface / trait)"
+  },
+  "Sealed Type Definition": {
+    "prefix": "seal",
+    "body": [
+      "seal ${1:NewType} as ${2:int}",
+      "${0}"
+    ],
+    "description": "Declare a strong opaque/newtype wrapper (seal)"
+  },
+  "Concept Bind Implementation": {
+    "prefix": "bind",
+    "body": [
+      "bind ${1:Point} with ${2:Printable}:",
+      "    weave ${3:describe} into string:",
+      "        return \"(${self.x}, ${self.y})\"",
+      "    ${0}"
+    ],
+    "description": "Implement a concept for a type using bind with"
+  },
+  "Concept Bind Generic with Where": {
+    "prefix": "bind_where",
+    "body": [
+      "bind ${1:Box of shard T} with ${2:Printable} where ${3:T: Printable}:",
+      "    weave ${4:describe} with self into string:",
+      "        return \"Box({calling self->val.describe})\"",
+      "    ${0}"
+    ],
+    "description": "Implement a concept for a generic type with where bounds"
+  },
+  "Concept with Ritual (Static) Method": {
+    "prefix": "concept_ritual",
+    "body": [
+      "concept ${1:Defaultable}:",
+      "    weave ritual ${2:create_default} into ${3:Self}",
+      "    ${0}"
+    ],
+    "description": "Declare a concept with a static ritual method signature"
+  },
+  "Generic Weave with Where Clause": {
+    "prefix": "weave_where",
+    "body": [
+      "weave ${1:show} shard ${2:T} where ${2:T}: ${3:Printable} with item as ${2:T} into void:",
+      "    calling spark.println with calling item.describe",
+      "    ${0}"
+    ],
+    "description": "Declare a generic weave function with a concept where constraint"
+  },
+  "Rune with Derive": {
+    "prefix": "rune_derive",
+    "body": [
+      "rune ${1:Point} derive ${2:Nexus, Imago}:",
+      "    ${3:x} as ${4:int}",
+      "    ${5:y} as ${4:int}",
+      "    ${0}"
+    ],
+    "description": "Declare a struct with derived concepts (Nexus, Imago, Equitas...)"
+  },
+  "Rune Recursive (cyclus)": {
+    "prefix": "rune_cyclus",
+    "body": [
+      "rune ${1:Node} cyclus shard ${2:T}:",
+      "    value as ${2:T}",
+      "    next as maybe ref to ${1:Node} of ${2:T}",
+      "    ${0}"
+    ],
+    "description": "Declare a recursive or cyclic struct (cyclus)"
+  },
+  "Echo with Derive": {
+    "prefix": "echo_derive",
+    "body": [
+      "echo ${1:Value} derive ${2:Equitas}:",
+      "    ${3:i} as int",
+      "    ${4:s} as string",
+      "    ${0}"
+    ],
+    "description": "Declare a tagged union with derived concepts"
+  },
+  "Omen with Derive": {
+    "prefix": "omen_derive",
+    "body": [
+      "omen ${1:Event} derive ${2:Nexus, Imago}:",
+      "    ${3:Click} with x as int, y as int",
+      "    ${4:Quit}",
+      "    ${0}"
+    ],
+    "description": "Declare an algebraic data type with derived concepts"
+  },
+  "Omen String-Valued with Derive": {
+    "prefix": "omen_string_derive",
+    "body": [
+      "omen ${1:Color} with string derive ${2:Equitas}:",
+      "    ${3:Red}",
+      "    ${4:Green}",
+      "    ${5:Blue}",
+      "    ${0}"
+    ],
+    "description": "Declare a string-valued enum with derived concepts"
+  },
+  "Ritual Static Weave in Enchanting": {
+    "prefix": "weave_ritual",
+    "body": [
+      "ritual weave ${1:create} with ${2:val as int} into ${3:TypeName}:",
+      "    var instance as ${3:TypeName} with:",
+      "        set .${4:field} is ${2:val}",
+      "    return instance",
+      "    ${0}"
+    ],
+    "description": "Declare a static factory/constructor method (ritual weave)"
+  },
+  "Donum Default Value Expression": {
+    "prefix": "donum",
+    "body": [
+      "var ${1:acc} as ${2:T} is donum ${2:T}",
+      "${0}"
+    ],
+    "description": "Initialize a variable with its concept default value (donum T)"
+  },
+  "Frozen Variable Declaration": {
+    "prefix": "frozen_var",
+    "body": [
+      "var ${1:name} as frozen ${2:string} is ${3:\"constant_view\"}",
+      "${0}"
+    ],
+    "description": "Declare an immutable view/frozen variable (frozen T)"
+  },
+  "Reference to Frozen Pointer": {
+    "prefix": "ref_frozen",
+    "body": [
+      "var ${1:p} as ref to frozen ${2:char} is ${3:bytes of s}",
+      "${0}"
+    ],
+    "description": "Declare a pointer to read-only/frozen memory"
+  },
+  "Judge Match with Variant Payload": {
+    "prefix": "judge_payload",
+    "body": [
+      "judge ${1:msg}:",
+      "    when ${2:Text} with content -> calling spark.println with content",
+      "    when ${3:Quit} -> return 0",
+      "    else -> return 1",
+      "${0}"
+    ],
+    "description": "Pattern match on an omen variant extracting payload fields"
+  },
+  "Slice Parameter in Function": {
+    "prefix": "slice_param",
+    "body": [
+      "weave ${1:sum_all} with items as slice of ${2:int} into ${2:int}:",
+      "    var acc as ${2:int} is 0",
+      "    for item in items:",
+      "        set acc += item",
+      "    return acc",
+      "    ${0}"
+    ],
+    "description": "Function accepting a non-owning slice parameter"
+  },
+  "Variadic Many Parameter": {
+    "prefix": "many_param",
+    "body": [
+      "weave ${1:log_all} with items as many ${2:string} into void:",
+      "    for item in items:",
+      "        calling spark.println with item",
+      "    ${0}"
+    ],
+    "description": "Function accepting variadic arguments (many T)"
+  },
+  "List with Initial Capacity": {
+    "prefix": "list_cap",
+    "body": [
+      "var ${1:items} as list of ${2:int} is list of ${2:int} with capacity ${3:16}",
+      "${0}"
+    ],
+    "description": "Initialize a list with pre-allocated capacity"
+  },
+  "Map Initialization": {
+    "prefix": "map_init",
+    "body": [
+      "var ${1:lookup} as map of ${2:string} to ${3:int} is map of ${2:string} to ${3:int}",
+      "${0}"
+    ],
+    "description": "Initialize an empty map"
+  },
+  "Array Initialization with Size": {
+    "prefix": "array_init",
+    "body": [
+      "var ${1:buf} as array of ${2:byte} with size ${3:1024} is array of ${2:byte} with size ${3:1024}",
+      "${0}"
+    ],
+    "description": "Initialize a fixed-size stack array"
+  },
+  "Struct Initialization with: block": {
+    "prefix": "with_init",
+    "body": [
+      "var ${1:p} as ${2:Point} with:",
+      "    set .${3:x} is ${4:10}",
+      "    set .${5:y} is ${6:20}",
+      "${0}"
+    ],
+    "description": "Initialize struct fields with an indented with: block"
+  },
+  "Struct Inline with Initialization": {
+    "prefix": "struct_init",
+    "body": [
+      "var ${1:p} as ${2:Point} is with ${3:x} is ${4:10}, ${5:y} is ${6:20}",
+      "${0}"
+    ],
+    "description": "Initialize struct fields with inline with expr"
+  },
+  "Error Handler Block (or:)": {
+    "prefix": "or_block_err",
+    "body": [
+      "let ${1:res} is ${2:calling fallible_op} or:",
+      "    calling spark.println with \"Failed: {error}\"",
+      "    return ${3:1}",
+      "${0}"
+    ],
+    "description": "Handle errors with an indented or: block accessing {error}"
+  },
+  "Defer Cleanup Block": {
+    "prefix": "defer_block",
+    "body": [
+      "defer:",
+      "    ${1:calling cleanup}",
+      "    ${0}"
+    ],
+    "description": "Multi-statement deferred cleanup block"
+  },
+  "Errdefer Cleanup Block": {
+    "prefix": "errdefer_block",
+    "body": [
+      "errdefer:",
+      "    ${1:calling rollback}",
+      "    ${0}"
+    ],
+    "description": "Multi-statement error-deferred cleanup block"
+  },
+  "When Platform Check (os)": {
+    "prefix": "when_os",
+    "body": [
+      "when os == \"${1|windows,linux,macos|}\":",
+      "    ${2:// platform-specific code}",
+      "else:",
+      "    ${3:// fallback code}",
+      "    ${0}"
+    ],
+    "description": "Compile-time operating system conditional block"
+  },
+  "When Architecture Check (arch)": {
+    "prefix": "when_arch",
+    "body": [
+      "when arch == \"${1|x64,arm64,x86,arm|}\":",
+      "    ${1:// architecture-specific code}",
+      "    ${0}"
+    ],
+    "description": "Compile-time CPU architecture conditional block"
+  },
+  "When Compiler Check (compiler)": {
+    "prefix": "when_compiler",
+    "body": [
+      "when compiler == \"${1|gcc,clang,msvc|}\":",
+      "    ${1:// compiler-specific optimizations}",
+      "    ${0}"
+    ],
+    "description": "Compile-time C compiler conditional block"
+  },
+  "When Feature Defined (defined)": {
+    "prefix": "when_defined",
+    "body": [
+      "when defined(${1:FEATURE_FLAG}):",
+      "    ${2:// feature-gated code}",
+      "    ${0}"
+    ],
+    "description": "Compile-time feature define check"
+  },
+  "Unit Test with Ward Assert": {
+    "prefix": "test_ward",
+    "body": [
+      "test \"${1:feature works as expected}\":",
+      "    let actual is ${2:calling compute}",
+      "    calling ward.assert_eq_int with actual, ${3:expected}",
+      "    ${0}"
+    ],
+    "description": "Unit test block with std.ward assertion"
+  },
+  "Compile-time when debug block": {
+    "prefix": "when_debug",
+    "body": [
+      "when debug:",
+      "    ${1:calling spark.println with \"[DEBUG] trace\"}",
+      "    ${0}"
+    ],
+    "description": "Code block conditionally compiled only under the debug profile"
+  },
+  "Import Convenient Containers types": {
+    "prefix": "cc_import",
+    "body": [
+      "import std.ordinal",
+      "${0}"
+    ],
+    "description": "Import the CC-backed LinkedList/set/ordered map types"
+  },
+  "Linked list (int)": {
+    "prefix": "linked_list",
+    "body": [
+      "var ${1:items} as LinkedList of int is calling new_linked_list of int",
+      "calling ${1:items}.push_back with ${2:1}",
+      "calling ${1:items}.release",
+      "${0}"
+    ],
+    "description": "Create a CC-backed linked list of int"
+  },
+  "Unordered set (int)": {
+    "prefix": "unordered_set",
+    "body": [
+      "var ${1:seen} as UnorderedSet of int is calling new_unordered_set of int",
+      "calling ${1:seen}.add with ${2:1}",
+      "calling ${1:seen}.release",
+      "${0}"
+    ],
+    "description": "Create a CC-backed unordered set of int"
+  },
+  "Ordered set (int)": {
+    "prefix": "ordered_set",
+    "body": [
+      "var ${1:keys} as OrderedSet of int is calling new_ordered_set of int",
+      "calling ${1:keys}.add with ${2:1}",
+      "calling ${1:keys}.release",
+      "${0}"
+    ],
+    "description": "Create a CC-backed ordered set of int"
+  },
+  "Ordered map (string to int)": {
+    "prefix": "ordered_map",
+    "body": [
+      "var ${1:index} as OrderedMap of string and int is calling new_ordered_map of string and int",
+      "calling ${1:index}.put with ${2:\"key\"}, ${3:1}",
+      "calling ${1:index}.release",
+      "${0}"
+    ],
+    "description": "Create a CC-backed ordered map of string to int"
+  },
+  "Documentation Comment": {
+    "prefix": "doc",
+    "body": [
+      "## ${1:Summary}.",
+      "##",
+      "## ${2:Details}.",
+      "${0}"
+    ],
+    "description": "Doc comment block for a declaration"
+  },
+  "Standard Library Import": {
+    "prefix": "import_std",
+    "body": [
+      "import std.${1|archivum,spark,json,jsonrpc,scrolls,tally,net,petitio,diagnostic|}",
+      "${0}"
+    ],
+    "description": "Import a standard library module"
+  },
+  "Field Assignment": {
+    "prefix": "set_field",
+    "body": [
+      "set .${1:field} is ${2:value}",
+      "${0}"
+    ],
+    "description": "Assign a field inside a with: block"
+  },
+  "Type Of Expression": {
+    "prefix": "type_of",
+    "body": [
+      "let ${1:name} as string is type of ${2:expr}",
+      "${0}"
+    ],
+    "description": "Static type name as a string"
+  },
+  "Size Of Type": {
+    "prefix": "size_of",
+    "body": [
+      "let ${1:n} as usize is size of ${2:Type}",
+      "${0}"
+    ],
+    "description": "Size of a type in bytes"
+  },
+  "Derive Concepts": {
+    "prefix": "derive",
+    "body": [
+      "rune ${1:Point} derive ${2:Par, Ordo, Vinculum, Imago}:",
+      "    ${3:x} as ${4:int}",
+      "    ${0}"
+    ],
+    "description": "Derive built-in concepts"
+  },
+  "Cyclic Type": {
+    "prefix": "cyclus",
+    "body": [
+      "rune ${1:Node} cyclus shard ${2:T}:",
+      "    ${3:next} as maybe ref to ${1:Node} of ${2:T}",
+      "    ${0}"
+    ],
+    "description": "Explicit self-referential type"
+  },
+  "Antiquus C Block": {
+    "prefix": "antiquus",
+    "body": [
+      "antiquus ${1:name} with ${2:arg as int} into ${3:int}:",
+      "    r\"\"\"",
+      "    return ${4:arg};",
+      "    \"\"\"",
+      "${0}"
+    ],
+    "description": "Raw C function body"
+  },
+  "Pipe Expression": {
+    "prefix": "pipe",
+    "body": [
+      "let ${1:result} as ${2:string} is ${3:expr} pipe ${4:function}",
+      "${0}"
+    ],
+    "description": "Feed a value into a call with `pipe` (0.21+)."
+  },
+  "Align Of Expression": {
+    "prefix": "alignof",
+    "body": [
+      "let ${1:n} as usize is align of ${2:Type}",
+      "${0}"
+    ],
+    "description": "Alignment in bytes of a type (`align of T`)."
+  },
+  "Method Chain": {
+    "prefix": "chain",
+    "body": [
+      "calling ${1:value}.${2:method}",
+      "calling ${1:value}.${3:method}",
+      "${0}"
+    ],
+    "description": "Chain method calls on a receiver (`calling x.method`)."
+  },
+  "Echo Record Definition": {
+    "prefix": "echo",
+    "body": [
+      "echo ${1:Value}:",
+      "    ${2:i} as int",
+      "    ${3:f} as float",
+      "    ${0}"
+    ],
+    "description": "Echo record (all fields stored; see LANGUAGE.md 9.2)."
   }
 }

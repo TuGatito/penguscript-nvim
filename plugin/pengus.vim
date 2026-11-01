@@ -12,50 +12,50 @@ let g:loaded_pengus_plugin = 1
 " Compilación, ejecución y diagnóstico
 " ---------------------------------------------------------------------------
 
-" Compila el proyecto (pengu build [args...])
+" Compila el proyecto (psc build [args...])
 command! -nargs=* -complete=file PenguBuild lua require("pengus.commands").build(<f-args>)
 
-" Ejecuta el proyecto o un script (pengu run [script] [args...]) en una terminal
+" Ejecuta el proyecto o un script (psc run [script] [args...]) en una terminal
 command! -nargs=* -complete=file PenguRun lua require("pengus.commands").run(<f-args>)
 
-" Comprueba los tipos del proyecto (pengu check [args...]) en la quickfix
+" Comprueba los tipos del proyecto (psc check [args...]) en la quickfix
 command! -nargs=* -complete=file PenguCheck lua require("pengus.commands").check(<f-args>)
 
-" Ejecuta los tests del proyecto (pengu test [args...]) en la quickfix
+" Ejecuta los tests del proyecto (psc test [args...]) en la quickfix
 command! -nargs=* -complete=file PenguTest lua require("pengus.commands").test(<f-args>)
 
-" Ejecuta los tests de forma continua ante cambios (pengu test --watch) en una terminal
+" Ejecuta los tests de forma continua ante cambios (psc test --watch) en una terminal
 command! -nargs=* -complete=file PenguTestWatch lua require("pengus.commands").test_watch(<f-args>)
 
-" Reejecuta al cambiar cualquier fuente (pengu watch [script]) en una terminal
+" Reejecuta al cambiar cualquier fuente (psc watch [script]) en una terminal
 command! -nargs=* -complete=file PenguWatch lua require("pengus.commands").watch(<f-args>)
 
 " Compila y ejecuta un script mostrando los tiempos por fase
 command! -nargs=* -complete=file PenguTime lua require("pengus.commands").time(<f-args>)
 
-" Evalúa una expresión de PenguScript (pengu eval "EXPR")
+" Evalúa una expresión de PenguScript (psc eval "EXPR")
 command! -nargs=* PenguEval lua require("pengus.commands").eval(<f-args>)
 
-" Imprime el C generado por `pengu expand` en un split
+" Imprime el C generado por `psc expand` en un split
 command! -nargs=* -complete=file PenguExpand lua require("pengus.commands").expand(<f-args>)
 
 " ---------------------------------------------------------------------------
 " Formato, documentación, bindings y assets
 " ---------------------------------------------------------------------------
 
-" Formatea el archivo actual (pengu fmt --stdin [args...])
+" Formatea el archivo actual (psc fmt --stdin [args...])
 command! -nargs=* PenguFmt lua require("pengus.commands").format(<f-args>)
 
-" Genera la documentación Markdown del proyecto (pengu doc)
+" Genera la documentación Markdown del proyecto (psc doc)
 command! -nargs=* -complete=file PenguDoc lua require("pengus.commands").doc(<f-args>)
 
-" Genera un binding .d.pengu desde cabeceras de C (pengu bind)
+" Genera un binding .d.pengu desde cabeceras de C (psc bind)
 command! -nargs=* -complete=file PenguBind lua require("pengus.commands").bind(<f-args>)
 
-" Inspecciona o regenera los assets embebidos (pengu assets [--list])
+" Inspecciona o regenera los assets embebidos (psc assets [--list])
 command! -nargs=* PenguAssets lua require("pengus.commands").assets(<f-args>)
 
-" Ejecuta el arnés de benchmarks (pengu benchmark)
+" Ejecuta el arnés de benchmarks (psc benchmark)
 command! -nargs=* PenguBench lua require("pengus.commands").benchmark(<f-args>)
 
 " ---------------------------------------------------------------------------
@@ -95,6 +95,9 @@ command! -nargs=0 PenguLspRestart lua require("pengus.lsp").restart()
 
 " Abre el log del LSP
 command! -nargs=0 PenguLspLog lua require("pengus.lsp").open_log()
+
+" Alterna los Inlay Hints del buffer actual
+command! -nargs=0 PenguInlay lua require("pengus.lsp").toggle_inlay()
 
 " ---------------------------------------------------------------------------
 " Autocomandos (LSP, Treesitter, formato al guardar) con la configuración

@@ -16,10 +16,10 @@ CONTENIDO                                    *pengus-contents*
 ==============================================================================
 1. INTRODUCCIÓN                                     *pengus-introduction*
 
-penguscript-nvim proporciona soporte completo para PenguScript 2.0.x
+penguscript-nvim proporciona soporte completo para PenguScript 0.21.x
 (extensiones .pengu y .d.pengu, filetype "pengus"):
 
-  - Servidor LSP `pengu lsp --stdio`, arrancado automáticamente y con
+  - Servidor LSP `psc lsp --stdio`, arrancado automáticamente y con
     detección de la raíz del proyecto (pengu.yaml, pengu.toml, Pengu.toml,
     build.pengu, pengu.lock, .pengufmt.toml, .git).
   - Resaltado de sintaxis: Treesitter si hay parser `pengus` (Neovim >= 0.10)
@@ -29,14 +29,21 @@ penguscript-nvim proporciona soporte completo para PenguScript 2.0.x
     alias de primitivos, los 40 módulos de `std.*` más `arca`, atributos
     (`@noreturn`, `@export`, `@deprecated`, `@inline`, `@cold`, `@packed`,
     `@align`) y operadores.
+  - LSP completo: hover con documentación (K), definición (gd), referencias
+    (gr), rename (<leader>rn), code actions (<leader>ca), signature help
+    (<C-k>), diagnósticos e **inlay hints** de tipo y de tamaño/alineación de
+    tipos (`≈ N B`), activados al adjuntar el cliente y conmutables con
+    `:PenguInlay` o `<leader>ih`.
   - Sangría automática de 4 espacios consciente de la sintaxis
     (indent/pengus.vim), con búsqueda acotada para buffers grandes.
-  - Comandos para todo el toolchain `pengu`: compilación, ejecución, tests,
+  - Comandos para todo el toolchain `psc`: compilación, ejecución, tests,
     formato, documentación, bindings C (.h -> .d.pengu), assets y mantenimiento.
-  - Más de 170 snippets en formato VS Code (snippets/pengus.json), válidos
-    para LuaSnip, LazyVim, blink.cmp y mini.snippets.
+  - 128 snippets canónicos en inglés (snippets/pengus.json), los mismos que
+    la extensión de VS Code, válidos para LuaSnip, LazyVim, blink.cmp y
+    mini.snippets.
 
-Requiere el binario `pengu` en el $PATH (o configurar su ruta). No depende de
+Requiere el binario `psc` en el $PATH (o configurar su ruta con
+`bin_path`/`$PSC_BIN_PATH`). No depende de
 otros plugins; nvim-lspconfig y LuaSnip solo se usan si están instalados.
 
 ==============================================================================
@@ -98,34 +105,34 @@ lspconfig se regeneran con la nueva configuración.
 4. COMANDOS                                        *pengus-commands*
 
 Proyecto y mantenimiento:
-  :PenguInit <name>        Crea un proyecto nuevo (`pengu init`).
-  :PenguAdd <url>          Instala un módulo o binding externo (`pengu add`).
-  :PenguUpdate             Actualiza las dependencias (`pengu update`).
-  :PenguClean              Limpia build/ y las cachés (`pengu clean`).
-  :PenguGc                 Recoge los binarios de script en caché (`pengu gc`).
-  :PenguDoctor             Diagnóstico del toolchain (`pengu doctor`).
-  :PenguVersion            Muestra la versión del toolchain (`pengu -V`).
+  :PenguInit <name>        Crea un proyecto nuevo (`psc init`).
+  :PenguAdd <url>          Instala un módulo o binding externo (`psc add`).
+  :PenguUpdate             Actualiza las dependencias (`psc update`).
+  :PenguClean              Limpia build/ y las cachés (`psc clean`).
+  :PenguGc                 Recoge los binarios de script en caché (`psc gc`).
+  :PenguDoctor             Diagnóstico del toolchain (`psc doctor`).
+  :PenguVersion            Muestra la versión del toolchain (`psc -V`).
 
 Compilación, ejecución y diagnóstico:
-  :PenguBuild [args...]    Ejecuta `pengu build [args...]` (quickfix).
-  :PenguCheck [args...]    Ejecuta `pengu check [args...]` (quickfix navegable).
-  :PenguTest [args...]     Ejecuta `pengu test [args...]` (quickfix navegable).
+  :PenguBuild [args...]    Ejecuta `psc build [args...]` (quickfix).
+  :PenguCheck [args...]    Ejecuta `psc check [args...]` (quickfix navegable).
+  :PenguTest [args...]     Ejecuta `psc test [args...]` (quickfix navegable).
   :PenguTestWatch [args...]
-                           Ejecuta `pengu test --watch` en terminal (tests continuos).
+                           Ejecuta `psc test --watch` en terminal (tests continuos).
   :PenguRun [script] [args...]
-                           Ejecuta `pengu run` en una terminal (modo proyecto
+                           Ejecuta `psc run` en una terminal (modo proyecto
                            o modo script).
-  :PenguWatch [script]     `pengu watch`: reejecuta al cambiar las fuentes.
-  :PenguTime [script]      `pengu time`: tiempos por fase.
-  :PenguEval <expr>        `pengu eval "<expr>"`: evalúa una expresión.
+  :PenguWatch [script]     `psc watch`: reejecuta al cambiar las fuentes.
+  :PenguTime [script]      `psc time`: tiempos por fase.
+  :PenguEval <expr>        `psc eval "<expr>"`: evalúa una expresión.
   :PenguExpand [file]      Muestra el bundle.c generado en un split.
 
 Calidad y recursos:
-  :PenguFmt [args...]      Formatea el buffer con `pengu fmt --stdin` eficientemente.
-  :PenguDoc [args...]      Genera la documentación Markdown (`pengu doc`).
-  :PenguBind [header]      Genera un binding .d.pengu (`pengu bind`). En cabeceras
+  :PenguFmt [args...]      Formatea el buffer con `psc fmt --stdin` eficientemente.
+  :PenguDoc [args...]      Genera la documentación Markdown (`psc doc`).
+  :PenguBind [header]      Genera un binding .d.pengu (`psc bind`). En cabeceras
                            .h auto-detecta el buffer activo y abre el resultado.
-  :PenguAssets [--list]    Inspecciona o regenera los assets (`pengu assets`).
+  :PenguAssets [--list]    Inspecciona o regenera los assets (`psc assets`).
   :PenguBench [args...]    Arranca el arnés de benchmarks (`pengu benchmark`).
 
 LSP:
@@ -155,7 +162,7 @@ Sobrescritura del binario: >
 Para formatear cada archivo .pengu antes de guardar: >
   require("pengus").setup { format_on_save = true }
 <
-El formateo envía el contenido del buffer a `pengu fmt --stdin`, así que
+El formateo envía el contenido del buffer a `psc fmt --stdin`, así que
 funciona con cambios sin guardar y nunca escribe en el archivo desde el
 formateador. Si necesitas argumentos extra: >
   format_on_save = { args = { "--indent", "4" } }
@@ -172,7 +179,7 @@ Sintaxis ~
 
 Sangría ~
   La convención oficial de PenguScript es de 4 espacios, nunca tabuladores
-  (`pengu fmt` es idempotente con `tab_size = 4`). indent/pengus.vim:
+  (`psc fmt` es idempotente con `tab_size = 4`). indent/pengus.vim:
 
     - abre un nivel tras cualquier línea que termina en `:`;
     - alinea `else`, `else when`, `else ->`, `when ... ->` y `or:` con su
@@ -182,7 +189,7 @@ Sangría ~
 
 Comentarios ~
   `#` es un comentario normal y `##` un comentario de documentación (lo usan
-  `pengu doc` y el hover del LSP).
+  `psc doc` y el hover del LSP).
 
 Snippets ~
   El catálogo está en snippets/pengus.json, en formato VS Code, con cuerpos

@@ -3,7 +3,7 @@
 --   * registra el servidor `pengus` en lspconfig.configs (si nvim-lspconfig
 --     está instalado) para integración con `:LspInfo` y flujos gestionados
 --     por lspconfig;
---   * arranca el cliente por su cuenta (`pengu lsp --stdio`) usando la raíz
+--   * arranca el cliente por su cuenta (`psc lsp --stdio`) usando la raíz
 --     del proyecto detectada con root_pattern, sin depender de ningún plugin
 --     externo (compatible con Neovim 0.8+, con `vim.lsp.start` en 0.11+).
 local M = {}
@@ -20,7 +20,7 @@ function M.server_name()
   return cfg().lsp.name or "pengus"
 end
 
---- Lista de argumentos que convierten `pengu` en servidor LSP.
+--- Lista de argumentos que convierten el binario en servidor LSP.
 function M.get_cmd()
   local c = cfg()
   local cmd = { util.resolve_bin(c) }
@@ -114,18 +114,195 @@ local function make_capabilities(user_caps)
 end
 
 --------------------------------------------------------------------------------
+-- initializationOptions / settings
+--------------------------------------------------------------------------------
+
+--- Opciones que el servidor `psc lsp` lee al inicializar.
+function M.initialization_options()
+  local c = cfg()
+  local hints = c.inlay_hints or {}
+  local exe = util.resolve_bin(c)
+  local std = c.lsp.std_dir or vim.env.PSC_STD_DIR or vim.env.PENGU_STD_DIR or ""
+  if std == "" and exe:find("[/\\]") then
+    local cand = vim.fn.fnamemodify(exe, ":h") .. "/../std"
+    if vim.fn.isdirectory(cand) == 1 then
+      std = vim.fn.fnamemodify(cand, ":p"):gsub("[/\\]+$", "")
+    end
+  end
+  return {
+    stdDir = std,
+    executablePath = util.resolve_bin(c),
+    profile = c.lsp.profile,
+    target = c.target,
+    inlayHints = hints.enabled ~= false,
+    inlayHintOptions = {
+      sizes = hints.sizes ~= false,
+      types = hints.types ~= false,
+    },
+    semanticHighlighting = true,
+    settings = c.lsp.settings or {},
+  }
+end
+
+--- Settings que se envían en `workspace/didChangeConfiguration`.
+function M.settings()
+  local c = cfg()
+  return {
+    pengus = vim.tbl_deep_extend("force", {
+      inlayHints = c.inlay_hints or {},
+      semanticHighlighting = true,
+    }, c.lsp.settings or {}),
+  }
+end
+
+--------------------------------------------------------------------------------
+-- Inlay Hints y diagnósticos por buffer
+--------------------------------------------------------------------------------
+
+local function inlay_supported(client)
+  local sc = client and client.server_capabilities or {}
+  return sc.inlayHintProvider ~= nil and sc.inlayHintProvider ~= false
+end
+
+--- Activa los Inlay Hints del buffer si el servidor los soporta.
+function M.enable_inlay(bufnr)
+  local c = cfg()
+  if not (c.inlay_hints or {}).enabled then
+    return
+  end
+  if not (vim.lsp.inlay_hint and vim.lsp.inlay_hint.enable) then
+    return -- Neovim < 0.10: no hay API de inlay hints
+  end
+  for _, cl in ipairs(M.active_clients(bufnr)) do
+    if inlay_supported(cl) then
+      pcall(vim.lsp.inlay_hint.enable, true, { bufnr = bufnr })
+      return
+    end
+  end
+end
+
+--- Alterna los Inlay Hints del buffer actual.
+function M.toggle_inlay(bufnr)
+  bufnr = bufnr or vim.api.nvim_get_current_buf()
+  if not (vim.lsp.inlay_hint and vim.lsp.inlay_hint.enable) then
+    util.notify("Este Neovim no soporta Inlay Hints LSP.", vim.log.levels.WARN)
+    return
+  end
+  local enabled = true
+  if vim.lsp.inlay_hint.is_enabled then
+    enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
+  end
+  pcall(vim.lsp.inlay_hint.enable, not enabled, { bufnr = bufnr })
+  util.notify("Inlay Hints " .. (enabled and "desactivados" or "activados") .. ".")
+end
+
+local function setup_diagnostics(bufnr)
+  local c = cfg()
+  local d = c.diagnostics or {}
+  if d.enabled == false then
+    return
+  end
+  vim.diagnostic.config({
+    signs = d.signs ~= false,
+    virtual_text = d.virtual_text == true,
+    float = d.float ~= false and { source = "psc" } or false,
+    severity_sort = d.severity_sort ~= false,
+  }, bufnr)
+end
+
+--------------------------------------------------------------------------------
+-- Keymaps LSP por buffer
+--------------------------------------------------------------------------------
+
+local function buffer_map(bufnr, lhs, rhs, desc)
+  if not lhs or lhs == "" then
+    return
+  end
+  local existing = vim.fn.maparg(lhs, "n", false, true)
+  if type(existing) == "table" and next(existing) ~= nil then
+    return -- respeta el mapping del usuario
+  end
+  vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
+end
+
+local function setup_keymaps(bufnr)
+  local c = cfg()
+  local km = c.keymaps
+  if km == false or (type(km) == "table" and km.enabled == false) then
+    return
+  end
+  km = type(km) == "table" and km or {}
+  buffer_map(bufnr, km.hover or "K", vim.lsp.buf.hover, "PenguScript: hover")
+  buffer_map(bufnr, km.definition or "gd", vim.lsp.buf.definition, "PenguScript: definición")
+  buffer_map(bufnr, km.declaration or "gD", vim.lsp.buf.declaration, "PenguScript: declaración")
+  buffer_map(bufnr, km.references or "gr", vim.lsp.buf.references, "PenguScript: referencias")
+  buffer_map(bufnr, km.rename or "<leader>rn", vim.lsp.buf.rename, "PenguScript: renombrar")
+  buffer_map(bufnr, km.code_action or "<leader>ca", vim.lsp.buf.code_action, "PenguScript: code action")
+  buffer_map(bufnr, km.signature_help or "<C-k>", vim.lsp.buf.signature_help, "PenguScript: firma")
+  buffer_map(bufnr, km.inlay_toggle or "<leader>ih", function()
+    M.toggle_inlay(bufnr)
+  end, "PenguScript: toggle Inlay Hints")
+end
+
+--------------------------------------------------------------------------------
+-- Comandos LSP (code lens)
+--------------------------------------------------------------------------------
+
+local function uri_to_path(uri)
+  if type(uri) ~= "string" then
+    return nil
+  end
+  if vim.uri_to_fname then
+    return vim.uri_to_fname(uri)
+  end
+  local path = uri:gsub("^file://", "")
+  return (path:gsub("%%(%x%x)", function(hex)
+    return string.char(tonumber(hex, 16))
+  end))
+end
+
+--- Registra los comandos que emiten los code lens del servidor.
+function M.register_commands()
+  if not vim.lsp.commands then
+    return
+  end
+  vim.lsp.commands["pengus.run"] = function(_, args)
+    local file = uri_to_path(args and args[1])
+    local commands = require("pengus.commands")
+    if file then
+      commands.run(file)
+    else
+      commands.run()
+    end
+  end
+  vim.lsp.commands["pengus.test"] = function(_, args)
+    local file = uri_to_path(args and args[1])
+    local commands = require("pengus.commands")
+    if file then
+      commands.test(file)
+    else
+      commands.test()
+    end
+  end
+end
+
+--------------------------------------------------------------------------------
 -- Arranque del cliente
 --------------------------------------------------------------------------------
 
 local function build_config(bufnr, root)
   local c = cfg()
+  local hints = c.inlay_hints or {}
   return {
     name = M.server_name(),
     cmd = M.get_cmd(),
     root_dir = root,
+    root_markers = c.root_markers,
+    filetypes = c.filetypes or { "pengus" },
     cmd_cwd = root,
     capabilities = make_capabilities(c.lsp.capabilities),
     settings = c.lsp.settings or {},
+    init_options = M.initialization_options(),
     flags = c.lsp.flags or (vim.fn.has("nvim-0.10") == 1 and {} or { debounce_text_changes = 150 }),
     env = c.lsp.env,
     handlers = c.lsp.handlers,
@@ -138,6 +315,15 @@ local function build_config(bufnr, root)
       if caps.hoverProvider and vim.bo[b].tagfunc == "" then
         vim.bo[b].tagfunc = "v:lua.vim.lsp.tagfunc"
       end
+      setup_diagnostics(b)
+      setup_keymaps(b)
+      if hints.enabled ~= false then
+        M.enable_inlay(b)
+      end
+      -- Avisa al servidor de la configuración efectiva (recarga en caliente).
+      pcall(function()
+        client:notify("workspace/didChangeConfiguration", { settings = M.settings() })
+      end)
       -- Callback del usuario.
       if type(c.lsp.on_attach) == "function" then
         local ok, err = pcall(c.lsp.on_attach, client, b)
@@ -256,7 +442,7 @@ function M.register_lspconfig()
       flags = c.lsp.flags or (vim.fn.has("nvim-0.10") == 1 and {} or { debounce_text_changes = 150 }),
     },
     docs = {
-      description = "Servidor LSP de PenguScript (`pengu lsp --stdio`). "
+      description = "Servidor LSP de PenguScript (`psc lsp --stdio`). "
         .. "Registrado automáticamente por penguscript-nvim.",
       default_config = {
         root_dir = ("root_pattern(%s)"):format(table.concat(marker_list, ", ")),
@@ -284,6 +470,7 @@ function M.setup()
     end,
   })
   M.register_lspconfig()
+  M.register_commands()
 end
 
 --- Arranca el LSP para el buffer actual (usado por :PenguLspStart y por el

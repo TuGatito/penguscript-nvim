@@ -25,7 +25,7 @@ setlocal expandtab
 setlocal suffixesadd+=.pengu,.d.pengu
 
 " Compilación nativa con :make y parseo de diagnósticos de PenguScript
-setlocal makeprg=pengu\ build
+setlocal makeprg=psc\ build
 setlocal errorformat=\ \ \ %f:%l:%c\ [%t%n]\ %m,%f:%l:%c:\ %m,%-G%.%#
 
 let b:undo_ftplugin = "setlocal commentstring< comments< formatoptions< shiftwidth< softtabstop< tabstop< expandtab< suffixesadd< makeprg< errorformat<"

@@ -18,21 +18,22 @@
 Lightweight, zero mandatory third-party dependencies, and fully compatible with Neovim **0.8+** across Linux, macOS, and Windows.
 
 > [!NOTE]
-> Tailored for the **PenguScript 2.0+** language specification and toolchain (covering `LANGUAGE_Spanish.md` and the official Pengunic Style Guide).
+> Tailored for the **PenguScript 0.21+** language specification and toolchain (covering `LANGUAGE_Spanish.md` and the official Pengunic Style Guide).
 
 ---
 
 ### ✨ Features
 
 - 🧠 **Automatic & Intelligent Language Server (LSP)**:
-  - Spawns `pengu lsp --stdio` seamlessly upon opening `.pengu` or `.d.pengu` files.
+  - Spawns `psc lsp --stdio` seamlessly upon opening `.pengu` or `.d.pengu` files.
   - Accurate project root detection (`root_pattern`): `pengu.yaml`, `pengu.toml`, `Pengu.toml`, `build.pengu`, `pengu.lock`, `.pengufmt.toml`, and `.git`.
   - Priority completion capabilities for **`blink.cmp`** (modern LazyVim default) and **`cmp-nvim-lsp`**.
   - Automatic registration in `nvim-lspconfig` for `:LspInfo` integration.
+  - Hover docs (`K`), definition (`gd`), references (`gr`), rename (`<leader>rn`), code actions (`<leader>ca`), signature help (`<C-k>`), diagnostics, and **inlay hints** for inferred types and type sizes (`≈ N B`), enabled on attach (`:PenguInlay`, `<leader>ih`).
 - 🚨 **Navigable Quickfix for Compilation and Tests**:
   - Automatically parses PenguScript diagnostics (`file:line:column [E0000] message`).
   - Pressing `<Enter>`, `:cnext`, or `:cprev` jumps directly to the exact file, line, and column.
-  - Built-in `makeprg=pengu\ build` and native `errorformat` in `pengus` buffers.
+  - Built-in `makeprg=psc\ build` and native `errorformat` in `pengus` buffers.
 - ⚡ **Extreme Performance on Large Files**:
   - As PenguScript compiles to C, source and generated files can span tens of thousands of lines.
   - **Bounded Indentation**: Search loops back-guarded with a strict budget to prevent keystroke lag on `<CR>`.
@@ -59,7 +60,7 @@ Lightweight, zero mandatory third-party dependencies, and fully compatible with 
 ### 📦 Requirements
 
 - **Neovim** $\ge$ 0.8 (0.10+ recommended for native Treesitter).
-- The [`pengu`](https://github.com/TuGatito/penguscript) executable in your `$PATH` (or configured via `bin_path`).
+- The [`psc`](https://github.com/TuGatito/penguscript) executable in your `$PATH` (or configured via `bin_path` / `$PSC_BIN_PATH`).
 
 ---
 
@@ -193,7 +194,7 @@ require("pengus").setup {
   -- Path to `pengu` binary. If nil, resolved as:
   --   1. vim.g.pengus_bin_path
   --   2. $PENGU_BIN_PATH
-  --   3. "pengu" (search in $PATH)
+  --   3. "psc" (search in $PATH)
   bin_path = nil,
 
   -- Filetypes managed by the plugin
@@ -243,7 +244,7 @@ require("pengus").setup {
     fmt = { args = nil },
   },
 
-  -- Auto-format with `pengu fmt --stdin` on save
+  -- Auto-format with `psc fmt --stdin` on save
   format_on_save = false,
   format_on_save_timeout = 5000, -- ms (5s max to prevent UI freezing)
 
@@ -268,21 +269,21 @@ All commands are accessible in Neovim and provide programmatic Lua equivalents:
 
 | Command | Lua Equivalent | Description |
 | :--- | :--- | :--- |
-| `:PenguBuild [args...]` | `require("pengus").build(...)` | Compiles project (`pengu build`); navigable errors in Quickfix. |
+| `:PenguBuild [args...]` | `require("pengus").build(...)` | Compiles project (`psc build`); navigable errors in Quickfix. |
 | `:PenguRun [script] [args...]` | `require("pengus").run(...)` | Runs project or script in reusable integrated terminal. |
-| `:PenguCheck [args...]` | `require("pengus").check(...)` | Fast type checking without codegen (`pengu check`); Quickfix output. |
+| `:PenguCheck [args...]` | `require("pengus").check(...)` | Fast type checking without codegen (`psc check`); Quickfix output. |
 | `:PenguTest [args...]` | `require("pengus").test(...)` | Runs integrated unit tests; failures navigable in Quickfix. |
-| `:PenguTestWatch [args...]` | `require("pengus").test_watch(...)` | Continuously runs `pengu test --watch` in terminal on changes. |
+| `:PenguTestWatch [args...]` | `require("pengus").test_watch(...)` | Continuously runs `psc test --watch` in terminal on changes. |
 | `:PenguWatch [script]` | `require("pengus").watch(...)` | Re-executes script on any source code modification. |
 | `:PenguBind [header]` | `require("pengus").bind(...)` | Generates `.d.pengu` from C header (auto-detects `.h` buffer and opens split). |
-| `:PenguFmt [args...]` | `require("pengus").format(...)` | Formats buffer via `pengu fmt --stdin` efficiently (slice diff). |
+| `:PenguFmt [args...]` | `require("pengus").format(...)` | Formats buffer via `psc fmt --stdin` efficiently (slice diff). |
 | `:PenguExpand [file]` | `require("pengus").expand(...)` | Compiles and prints generated `bundle.c` into a split buffer. |
-| `:PenguDoc [args...]` | `require("pengus").doc(...)` | Generates Markdown API documentation (`pengu doc`). |
+| `:PenguDoc [args...]` | `require("pengus").doc(...)` | Generates Markdown API documentation (`psc doc`). |
 | `:PenguTime [script]` | `require("pengus").time(...)` | Runs script and prints per-phase timings (check, codegen, C, runtime). |
 | `:PenguEval <expr>` | `require("pengus").eval(...)` | Evaluates a one-line PenguScript expression and displays result. |
 | `:PenguAssets [--list]` | `require("pengus").assets(...)` | Inspects or regenerates embedded asset modules (`arca`). |
 | `:PenguBench [args...]` | `require("pengus").benchmark(...)` | Runs project benchmark suite. |
-| `:PenguInit <name>` | `require("pengus").init(...)` | Creates a new PenguScript project template (`pengu init`). |
+| `:PenguInit <name>` | `require("pengus").init(...)` | Creates a new PenguScript project template (`psc init`). |
 | `:PenguAdd <url>` | `require("pengus").add(...)` | Installs an external package or binding into `lib/`. |
 | `:PenguUpdate` | `require("pengus").update(...)` | Updates and recompiles configured dependencies. |
 | `:PenguClean` | `require("pengus").clean(...)` | Removes `build/` directory and build artifacts. |
@@ -301,7 +302,7 @@ Working with native C libraries is seamless:
 
 1. Open any C header file (`.h` or `.hpp`), e.g., `include/raylib.h`.
 2. Run `:PenguBind` without arguments (or with options like `:PenguBind --prefix raylib_`).
-3. The plugin executes `pengu bind`, automatically detects the active buffer, and opens the generated `.d.pengu` binding file in a **vertical split** ready for inspection.
+3. The plugin executes `psc bind`, automatically detects the active buffer, and opens the generated `.d.pengu` binding file in a **vertical split** ready for inspection.
 
 ---
 
@@ -316,7 +317,7 @@ Working with native C libraries is seamless:
 - **Block Handling**: Indents after `:` (`weave`, `rune`, `with:`, `do:`, `or:`, `unsafe:`, etc.).
 - **Branch Alignment**: `else`, `else when`, `when ... ->`, and `or:` align with their parent header.
 - **Literal C at Column 0**: Inside triple-quoted `antiquus` blocks (`r"""..."""`), literal C code is kept strictly at column 0.
-- **Comments**: `#` for standard comments and `##` for API documentation (used by LSP hover and `pengu doc`).
+- **Comments**: `#` for standard comments and `##` for API documentation (used by LSP hover and `psc doc`).
 
 ---
 
@@ -373,14 +374,14 @@ Working with native C libraries is seamless:
 Ligero, sin dependencias obligatorias y compatible con Neovim **0.8+** en Linux, macOS y Windows.
 
 > [!NOTE]
-> Diseñado específicamente para el toolchain y especificación oficial de **PenguScript 2.0+** (cubriendo `LANGUAGE_Spanish.md` y la Guía de Estilo Pengunic).
+> Diseñado específicamente para el toolchain y especificación oficial de **PenguScript 0.21+** (cubriendo `LANGUAGE_Spanish.md` y la Guía de Estilo Pengunic).
 
 ---
 
 ### ✨ Características
 
 - 🧠 **Servidor LSP automático e inteligente**:
-  - Inicia `pengu lsp --stdio` automáticamente al abrir archivos `.pengu` o `.d.pengu`.
+  - Inicia `psc lsp --stdio` automáticamente al abrir archivos `.pengu` o `.d.pengu`.
   - Detección precisa de la raíz del proyecto (`root_pattern`): `pengu.yaml`, `pengu.toml`, `Pengu.toml`, `build.pengu`, `pengu.lock`, `.pengufmt.toml` y `.git`.
   - Soporte prioritario para autocompletado en **`blink.cmp`** (estándar en LazyVim moderno) y **`cmp-nvim-lsp`**.
   - Registro automático en `nvim-lspconfig` para integración con `:LspInfo`.
@@ -413,7 +414,7 @@ Ligero, sin dependencias obligatorias y compatible con Neovim **0.8+** en Linux,
 ### 📦 Requisitos
 
 - **Neovim** $\ge$ 0.8 (recomendado 0.10+ para Treesitter nativo).
-- Binario [`pengu`](https://github.com/TuGatito/penguscript) en tu `$PATH` (o configurado vía `bin_path`).
+- Binario [`psc`](https://github.com/TuGatito/penguscript) en tu `$PATH` (o configurado vía `bin_path` / `$PSC_BIN_PATH`).
 
 ---
 
@@ -547,7 +548,7 @@ require("pengus").setup {
   -- Ruta al ejecutable `pengu`. Si es nil, se busca en:
   --   1. vim.g.pengus_bin_path
   --   2. $PENGU_BIN_PATH
-  --   3. "pengu" (búsqueda en $PATH)
+  --   3. "psc" (búsqueda en $PATH)
   bin_path = nil,
 
   -- Filetypes asociados al plugin
@@ -597,7 +598,7 @@ require("pengus").setup {
     fmt = { args = nil },
   },
 
-  -- Formateo automático con `pengu fmt --stdin` al guardar
+  -- Formateo automático con `psc fmt --stdin` al guardar
   format_on_save = false,
   format_on_save_timeout = 5000, -- ms (5s máximo para evitar bloqueos)
 
@@ -622,21 +623,21 @@ Todos los comandos están disponibles en Neovim y cuentan con equivalentes en la
 
 | Comando | Equivalente Lua | Descripción |
 | :--- | :--- | :--- |
-| `:PenguBuild [args...]` | `require("pengus").build(...)` | Compila el proyecto (`pengu build`); errores navegables en la Quickfix. |
+| `:PenguBuild [args...]` | `require("pengus").build(...)` | Compila el proyecto (`psc build`); errores navegables en la Quickfix. |
 | `:PenguRun [script] [args...]` | `require("pengus").run(...)` | Ejecuta el proyecto o script en terminal integrada reutilizable. |
-| `:PenguCheck [args...]` | `require("pengus").check(...)` | Comprueba tipos sin generar código (`pengu check`); salida en Quickfix. |
+| `:PenguCheck [args...]` | `require("pengus").check(...)` | Comprueba tipos sin generar código (`psc check`); salida en Quickfix. |
 | `:PenguTest [args...]` | `require("pengus").test(...)` | Ejecuta los bloques `test` integrados; fallos navegables en Quickfix. |
-| `:PenguTestWatch [args...]` | `require("pengus").test_watch(...)` | Ejecuta `pengu test --watch` continuamente en terminal ante cambios. |
+| `:PenguTestWatch [args...]` | `require("pengus").test_watch(...)` | Ejecuta `psc test --watch` continuamente en terminal ante cambios. |
 | `:PenguWatch [script]` | `require("pengus").watch(...)` | Reejecuta el script automáticamente al modificar cualquier fuente. |
 | `:PenguBind [header]` | `require("pengus").bind(...)` | Genera `.d.pengu` desde cabeceras C (auto-detecta `.h` activo y abre split). |
-| `:PenguFmt [args...]` | `require("pengus").format(...)` | Formatea el buffer con `pengu fmt --stdin` de forma eficiente (slice diff). |
+| `:PenguFmt [args...]` | `require("pengus").format(...)` | Formatea el buffer con `psc fmt --stdin` de forma eficiente (slice diff). |
 | `:PenguExpand [file]` | `require("pengus").expand(...)` | Compila e imprime el `bundle.c` generado en un split de lectura. |
-| `:PenguDoc [args...]` | `require("pengus").doc(...)` | Genera documentación Markdown del proyecto (`pengu doc`). |
+| `:PenguDoc [args...]` | `require("pengus").doc(...)` | Genera documentación Markdown del proyecto (`psc doc`). |
 | `:PenguTime [script]` | `require("pengus").time(...)` | Ejecuta midiendo tiempos por fase (check, codegen, C, runtime). |
 | `:PenguEval <expr>` | `require("pengus").eval(...)` | Evalúa una expresión PenguScript y notifica el resultado. |
 | `:PenguAssets [--list]` | `require("pengus").assets(...)` | Inspecciona o regenera los módulos de assets embebidos (`arca`). |
 | `:PenguBench [args...]` | `require("pengus").benchmark(...)` | Ejecuta la suite de benchmarks reproducibles del proyecto. |
-| `:PenguInit <name>` | `require("pengus").init(...)` | Crea la estructura de un proyecto nuevo (`pengu init`). |
+| `:PenguInit <name>` | `require("pengus").init(...)` | Crea la estructura de un proyecto nuevo (`psc init`). |
 | `:PenguAdd <url>` | `require("pengus").add(...)` | Instala una dependencia o binding externo en `lib/`. |
 | `:PenguUpdate` | `require("pengus").update(...)` | Actualiza y recompila las dependencias configuradas. |
 | `:PenguClean` | `require("pengus").clean(...)` | Limpia el directorio `build/` y los binarios en caché. |
@@ -655,7 +656,7 @@ El flujo de trabajo con cabeceras de C está totalmente optimizado:
 
 1. Abre cualquier archivo de cabecera C (`.h` o `.hpp`), por ejemplo `include/raylib.h`.
 2. Ejecuta `:PenguBind` (sin argumentos) o pásale opciones adicionales como `:PenguBind --prefix raylib_`.
-3. El plugin invoca `pengu bind`, detecta automáticamente el archivo activo y abre el binding `.d.pengu` generado en un **split vertical** listo para programar.
+3. El plugin invoca `psc bind`, detecta automáticamente el archivo activo y abre el binding `.d.pengu` generado en un **split vertical** listo para programar.
 
 ---
 
@@ -670,7 +671,7 @@ El flujo de trabajo con cabeceras de C está totalmente optimizado:
 - **Control de bloques**: Sangra tras `:` (`weave`, `rune`, `with:`, `do:`, `or:`, `unsafe:`, etc.).
 - **Alineación de ramas**: `else`, `else when`, `when ... ->` y `or:` se alinean con su cabecera.
 - **C literal a columna 0**: Dentro de bloques triples `antiquus` (`r"""..."""`), el código C se preserva exactamente a columna 0.
-- **Comentarios**: `#` para notas estándar y `##` para documentación de API (consumida por el hover del LSP y `pengu doc`).
+- **Comentarios**: `#` para notas estándar y `##` para documentación de API (consumida por el hover del LSP y `psc doc`).
 
 ---
 

@@ -3,7 +3,7 @@
 --
 -- Uso básico:
 --   require("pengus").setup {
---     bin_path = "/ruta/a/pengu",   -- opcional
+--     bin_path = "/ruta/a/psc",    -- opcional
 --     format_on_save = true,        -- opcional
 --     lsp = {
 --       on_attach = function(client, bufnr) ... end,
@@ -49,8 +49,8 @@ end
 -- API programática (equivalentes Lua de los comandos :Pengu*)
 --
 -- Todas aceptan una tabla de argumentos o varargs:
---   require("pengus").build()                     -- pengu build
---   require("pengus").run({ "main.pengu", "-v" }) -- pengu run main.pengu -v
+--   require("pengus").build()                     -- psc build
+--   require("pengus").run({ "main.pengu", "-v" }) -- psc run main.pengu -v
 --------------------------------------------------------------------------------
 
 local function cmd(name)
