@@ -113,6 +113,11 @@ local function make_capabilities(user_caps)
   return caps
 end
 
+--- Capacidades del cliente (público para el puente de clangd).
+function M.make_capabilities(user_caps)
+  return make_capabilities(user_caps)
+end
+
 --------------------------------------------------------------------------------
 -- initializationOptions / settings
 --------------------------------------------------------------------------------
@@ -196,6 +201,110 @@ function M.toggle_inlay(bufnr)
   util.notify("Inlay Hints " .. (enabled and "desactivados" or "activados") .. ".")
 end
 
+--- Activa los code lens del buffer si el servidor los soporta (0.10+).
+function M.enable_code_lens(bufnr)
+  if not cfg().code_lens then
+    return false
+  end
+  if not (vim.lsp.codelens and vim.lsp.codelens.enable) then
+    return false
+  end
+  for _, cl in ipairs(M.active_clients(bufnr)) do
+    local caps = cl.server_capabilities or {}
+    if caps.codeLensProvider then
+      pcall(vim.lsp.codelens.enable, true, { bufnr = bufnr })
+      return true
+    end
+  end
+  return false
+end
+
+--- Refresca los code lens del buffer (al guardar, cambiar de foco, etc.).
+function M.refresh_code_lens(bufnr)
+  if not (vim.lsp.codelens and vim.lsp.codelens.enable) then
+    return
+  end
+  bufnr = bufnr or vim.api.nvim_get_current_buf()
+  if vim.fn.has("nvim-0.12") == 1 then
+    -- En 0.12 `refresh()` quedó obsoleto: `enable(true)` vuelve a pedirlos.
+    pcall(vim.lsp.codelens.enable, true, { bufnr = bufnr })
+  elseif vim.lsp.codelens.refresh then
+    pcall(vim.lsp.codelens.refresh, { bufnr = bufnr })
+  end
+end
+
+--- Plegado con `textDocument/foldingRange` (Neovim 0.10+).
+function M.enable_folding(bufnr)
+  if cfg().folding == false then
+    return false
+  end
+  if not (vim.lsp.foldexpr and vim.fn.has("nvim-0.10") == 1) then
+    return false
+  end
+  local supported = false
+  for _, cl in ipairs(M.active_clients(bufnr)) do
+    local caps = cl.server_capabilities or {}
+    if caps.foldingRangeProvider then
+      supported = true
+      break
+    end
+  end
+  if not supported then
+    return false
+  end
+  vim.b[bufnr].pengus_lsp_folds = true
+  -- Las opciones son de ventana: en headless/`nofile` puede no haber ninguna
+  -- todavía, así que se aplican a las ventanas actuales y `BufWinEnter`
+  -- completa el resto.
+  for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
+    pcall(function()
+      vim.wo[win].foldmethod = "expr"
+      vim.wo[win].foldexpr = "v:lua.vim.lsp.foldexpr()"
+    end)
+  end
+  return true
+end
+
+--- Resalta las referencias del símbolo bajo el cursor (0.10+).
+-- Neovim no trae un módulo `vim.lsp.document_highlight`: la forma oficial es
+-- `vim.lsp.buf.document_highlight()` en CursorHold y limpiar al moverse.
+function M.enable_document_highlight(bufnr)
+  if cfg().document_highlight == false then
+    return false
+  end
+  if not (vim.lsp.buf and vim.lsp.buf.document_highlight and vim.lsp.buf.clear_references) then
+    return false
+  end
+  local supported = false
+  for _, cl in ipairs(M.active_clients(bufnr)) do
+    local caps = cl.server_capabilities or {}
+    if caps.documentHighlightProvider then
+      supported = true
+      break
+    end
+  end
+  if not supported or vim.b[bufnr].pengus_doc_highlight then
+    return supported
+  end
+  vim.b[bufnr].pengus_doc_highlight = true
+  local group = vim.api.nvim_create_augroup("pengus_document_highlight", { clear = false })
+  vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+    group = group,
+    buffer = bufnr,
+    callback = function()
+      pcall(vim.lsp.buf.document_highlight)
+    end,
+  })
+  vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "InsertEnter", "InsertLeave" }, {
+    group = group,
+    buffer = bufnr,
+    callback = function()
+      pcall(vim.lsp.buf.clear_references)
+    end,
+  })
+  return true
+end
+
 local function setup_diagnostics(bufnr)
   local c = cfg()
   local d = c.diagnostics or {}
@@ -232,13 +341,48 @@ local function setup_keymaps(bufnr)
     return
   end
   km = type(km) == "table" and km or {}
-  buffer_map(bufnr, km.hover or "K", vim.lsp.buf.hover, "PenguScript: hover")
-  buffer_map(bufnr, km.definition or "gd", vim.lsp.buf.definition, "PenguScript: definición")
+  -- Dentro de un cuerpo `antiquus` el C lo atiende clangd; fuera, el LSP de
+  -- PenguScript. Las funciones de `pengus.antiquus` devuelven `false` cuando
+  -- la posición no es C, así que el fallback es transparente.
+  local antiquus = require("pengus.antiquus")
+  buffer_map(bufnr, km.hover or "K", function()
+    if antiquus.enabled() and antiquus.hover(bufnr) then
+      return
+    end
+    vim.lsp.buf.hover()
+  end, "PenguScript: hover")
+  buffer_map(bufnr, km.definition or "gd", function()
+    if antiquus.enabled() and antiquus.definition(bufnr) then
+      return
+    end
+    vim.lsp.buf.definition()
+  end, "PenguScript: definición")
   buffer_map(bufnr, km.declaration or "gD", vim.lsp.buf.declaration, "PenguScript: declaración")
-  buffer_map(bufnr, km.references or "gr", vim.lsp.buf.references, "PenguScript: referencias")
-  buffer_map(bufnr, km.rename or "<leader>rn", vim.lsp.buf.rename, "PenguScript: renombrar")
+  buffer_map(bufnr, km.references or "gr", function()
+    if antiquus.enabled() and antiquus.definition(bufnr, "references") then
+      return
+    end
+    vim.lsp.buf.references()
+  end, "PenguScript: referencias")
+  buffer_map(bufnr, km.rename or "<leader>rn", function()
+    if antiquus.enabled() and antiquus.in_block(bufnr) then
+      local name = vim.fn.input("Nuevo nombre (C): ", vim.fn.expand("<cword>"))
+      if name == "" then
+        return
+      end
+      if antiquus.rename(bufnr, name) then
+        return
+      end
+    end
+    vim.lsp.buf.rename()
+  end, "PenguScript: renombrar")
   buffer_map(bufnr, km.code_action or "<leader>ca", vim.lsp.buf.code_action, "PenguScript: code action")
-  buffer_map(bufnr, km.signature_help or "<C-k>", vim.lsp.buf.signature_help, "PenguScript: firma")
+  buffer_map(bufnr, km.signature_help or "<C-k>", function()
+    if antiquus.enabled() and antiquus.signature_help(bufnr) then
+      return
+    end
+    vim.lsp.buf.signature_help()
+  end, "PenguScript: firma")
   buffer_map(bufnr, km.inlay_toggle or "<leader>ih", function()
     M.toggle_inlay(bufnr)
   end, "PenguScript: toggle Inlay Hints")
@@ -310,13 +454,16 @@ local function build_config(bufnr, root)
       -- Utilidades por buffer cuando el servidor las anuncia.
       local caps = client.server_capabilities or {}
       if caps.completionProvider then
-        vim.bo[b].omnifunc = "v:lua.vim.lsp.omnifunc"
+        vim.bo[b].omnifunc = "v:lua.require'pengus.antiquus'.omnifunc"
       end
       if caps.hoverProvider and vim.bo[b].tagfunc == "" then
         vim.bo[b].tagfunc = "v:lua.vim.lsp.tagfunc"
       end
       setup_diagnostics(b)
       setup_keymaps(b)
+      M.enable_code_lens(b)
+      M.enable_folding(b)
+      M.enable_document_highlight(b)
       if hints.enabled ~= false then
         M.enable_inlay(b)
       end
@@ -335,6 +482,143 @@ local function build_config(bufnr, root)
   }
 end
 
+--------------------------------------------------------------------------------
+-- Saneamiento de la configuración del cliente
+--------------------------------------------------------------------------------
+
+--- Comprueba si un `cmd` (string | tabla | función) es ejecutable.
+local function cmd_is_executable(cmd)
+  if type(cmd) == "function" or type(cmd) == "string" then
+    return type(cmd) == "function" or vim.fn.executable(cmd) == 1
+  end
+  if type(cmd) == "table" and type(cmd[1]) == "string" then
+    return vim.fn.executable(cmd[1]) == 1
+  end
+  return false
+end
+
+--- Sanea `vim.lsp.config[<pengus>]` (Neovim ≥ 0.11) para que el autocmd de
+-- `vim.lsp.enable` no desadjunte el cliente que arranca este plugin.
+--
+-- Antecedente: si el usuario declara el servidor con un `cmd` inválido
+-- (p. ej. `{ "pengu", "lsp", "--stdio" }` mientras el binario real es `psc`),
+-- `can_start()` devuelve false en `lsp_enable_callback()` y Neovim **detacha**
+-- el cliente sano. El usuario no ve ningún error: sólo queda en lsp.log.
+--
+-- Devuelve `true` si hubo que corregir algo, más un mensaje descriptivo.
+function M.sanitize_lsp_config()
+  if not (vim.lsp and vim.lsp.config) then
+    return false, nil
+  end
+  local name = M.server_name()
+  local ok, entry = pcall(function()
+    return vim.lsp.config[name]
+  end)
+  if not ok or type(entry) ~= "table" then
+    return false, nil
+  end
+  local cmd = entry.cmd
+  if cmd ~= nil and cmd_is_executable(cmd) then
+    return false, nil
+  end
+  local wanted = M.get_cmd()
+  local patch = { cmd = wanted }
+  -- Los `filetypes` incompletos también hacen que `can_start()` falle.
+  local fts = {}
+  for _, f in ipairs(cfg().filetypes or { "pengus" }) do
+    table.insert(fts, f)
+  end
+  if type(entry.filetypes) ~= "table" or #entry.filetypes == 0 then
+    patch.filetypes = fts
+  end
+  local ok_set = pcall(vim.lsp.config, name, patch)
+  if not ok_set then
+    return false, nil
+  end
+  local when = tostring(cmd and cmd[1] or cmd)
+  return true, string.format(
+    "config LSP `%s` inválida (cmd=%s no ejecutable); corregida a `%s`. "
+      .. "Revisa tu configuración de LazyVim/lspconfig.",
+    name,
+    when,
+    wanted[1]
+  )
+end
+
+--- Detiene clientes `pengus` duplicados u obsoletos.
+--
+-- Escenario real: LazyVim arranca un cliente propio (root_dir=nil, porque su
+-- entrada de lspconfig no define root_markers) y el plugin arranca otro con la
+-- raíz correcta; ambos emiten diagnósticos y peticiones duplicadas. Aquí
+-- conservamos el cliente con raíz (y el adjunto al buffer actual) y paramos
+-- los que no tienen raíz o no están adjuntos a ningún buffer.
+function M.dedupe(bufnr)
+  local name = M.server_name()
+  local get_clients = vim.lsp.get_clients or vim.lsp.get_active_clients
+  local clients = get_clients({ name = name })
+  if #clients <= 1 then
+    return 0
+  end
+  local keep = {}
+  -- 1) el adjunto al buffer actual y con raíz;
+  for _, cl in ipairs(clients) do
+    local ab = cl.attached_buffers or {}
+    local attached = bufnr ~= nil and (ab[bufnr] == true or vim.tbl_contains(ab, bufnr))
+    if attached and cl.root_dir ~= nil then
+      keep[cl.id] = true
+      break
+    end
+  end
+  -- 2) si no, el primero con raíz;
+  if next(keep) == nil then
+    for _, cl in ipairs(clients) do
+      if cl.root_dir ~= nil then
+        keep[cl.id] = true
+        break
+      end
+    end
+  end
+  local stopped = 0
+  for _, cl in ipairs(clients) do
+    if not keep[cl.id] then
+      pcall(vim.lsp.stop_client, cl.id)
+      stopped = stopped + 1
+    end
+  end
+  return stopped
+end
+
+--- Verifica (de forma diferida) que el cliente siga adjunto al buffer.
+-- Si no lo está, reintenta el arranque una vez por buffer.
+local retried = {}
+local function verify_attach(bufnr, attempt)
+  vim.defer_fn(function()
+    if not vim.api.nvim_buf_is_valid(bufnr) then
+      return
+    end
+    if #M.active_clients(bufnr) > 0 then
+      return
+    end
+    -- Hay un cliente con nuestro nombre pero no está adjunto: el
+    -- autocmd de `vim.lsp.enable` lo desadjuntó. Saneamos y reintentamos.
+    attempt = (attempt or 1)
+    if attempt > 3 or retried[bufnr] then
+      return
+    end
+    retried[bufnr] = true
+    local fixed, msg = M.sanitize_lsp_config()
+    if fixed and msg then
+      util.notify_once("config-lsp", msg, vim.log.levels.WARN)
+    end
+    vim.defer_fn(function()
+      if vim.api.nvim_buf_is_valid(bufnr) then
+        M.maybe_start(bufnr)
+        verify_attach(bufnr, attempt + 1)
+      end
+    end, 100 * attempt)
+  end, 60)
+end
+
 --- Arranca el LSP para `bufnr` si procede (filetype correcto, auto_attach,
 -- binario disponible y ningún cliente `pengus` ya adjunto).
 -- Devuelve el id del cliente o nil.
@@ -350,6 +634,12 @@ function M.maybe_start(bufnr)
   local ft = vim.bo[bufnr].filetype
   if not vim.tbl_contains(c.filetypes or { "pengus" }, ft) then
     return nil
+  end
+  -- Si `vim.lsp.config` ya tiene una entrada, nos aseguramos de que sea
+  -- utilizable ANTES de arrancar (evita el detach silencioso).
+  local fixed, msg = M.sanitize_lsp_config()
+  if fixed and msg then
+    util.notify_once("config-lsp", msg, vim.log.levels.WARN)
   end
   if #M.active_clients(bufnr) > 0 then
     return nil -- ya hay un servidor adjunto a este buffer
@@ -372,7 +662,12 @@ function M.maybe_start(bufnr)
 
   if vim.lsp.start then
     -- Neovim 0.11+: vim.lsp.start adjunta automáticamente al buffer.
-    client_id = vim.lsp.start(client_config, { bufnr = bufnr })
+    local ok, id = pcall(vim.lsp.start, client_config, { bufnr = bufnr })
+    if not ok then
+      util.notify("No se pudo arrancar el LSP: " .. tostring(id), vim.log.levels.ERROR)
+      return nil
+    end
+    client_id = id
   else
     -- Neovim 0.8–0.10: arranque + adjuntado manual.
     client_id = vim.lsp.start_client(client_config)
@@ -389,6 +684,8 @@ function M.maybe_start(bufnr)
     end
   end
 
+  M.dedupe(bufnr)
+  verify_attach(bufnr, 1)
   return client_id
 end
 
@@ -459,6 +756,18 @@ end
 --- Registra los autocomandos y la entrada de lspconfig. Puede llamarse varias
 -- veces (plugin/pengus.vim al cargar y `setup()` del usuario); cada llamada
 -- re-lee la configuración efectiva.
+--- Arranca (o reinicia) el soporte de C en `antiquus`.
+function M.start_antiquus()
+  local a = require("pengus.antiquus")
+  if not a.available() then
+    util.notify("clangd no está en el PATH", vim.log.levels.WARN)
+    return false
+  end
+  a.ensure(vim.api.nvim_get_current_buf())
+  util.notify("clangd (antiquus) activo", vim.log.levels.INFO)
+  return true
+end
+
 function M.setup()
   local c = cfg()
   local group = vim.api.nvim_create_augroup("pengus_lsp", { clear = true })
@@ -469,8 +778,96 @@ function M.setup()
       M.maybe_start(args.buf)
     end,
   })
+  -- Si algo externo (p. ej. `vim.lsp.enable` con una config inválida) detacha
+  -- nuestro cliente, lo reintentamos una vez tras sanear la configuración.
+  vim.api.nvim_create_autocmd("LspDetach", {
+    group = group,
+    callback = function(args)
+      local buf = args.buf
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      if not vim.tbl_contains(c.filetypes or { "pengus" }, vim.bo[buf].filetype) then
+        return
+      end
+      vim.defer_fn(function()
+        if not vim.api.nvim_buf_is_valid(buf) then
+          return
+        end
+        if #M.active_clients(buf) > 0 or retried[buf] then
+          return
+        end
+        local fixed, msg = M.sanitize_lsp_config()
+        if fixed and msg then
+          util.notify_once("config-lsp", msg, vim.log.levels.WARN)
+        end
+        retried[buf] = true
+        M.maybe_start(buf)
+      end, 120)
+    end,
+  })
   M.register_lspconfig()
   M.register_commands()
+  -- Los code lens llevan el estado (▶ / ✓) del archivo: se refrescan al
+  -- guardar y al volver a un buffer de PenguScript.
+  vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
+    group = group,
+    pattern = { "*.pengu", "*.pengus", "*.d.pengu" },
+    callback = function(args)
+      M.refresh_code_lens(args.buf)
+    end,
+  })
+  -- El plegado es una opción de ventana: se aplica cuando el buffer se
+  -- muestra (el on_attach puede llegar sin ventana, p. ej. en headless).
+  vim.api.nvim_create_autocmd("BufWinEnter", {
+    group = group,
+    pattern = { "*.pengu", "*.pengus", "*.d.pengu" },
+    callback = function(args)
+      if vim.b[args.buf].pengus_lsp_folds then
+        M.enable_folding(args.buf)
+      end
+    end,
+  })
+end
+
+--- Estado del LSP para `:PenguDoctor` y `:checkhealth`.
+function M.status(bufnr)
+  local c = cfg()
+  bufnr = bufnr or vim.api.nvim_get_current_buf()
+  local bin = util.resolve_bin(c)
+  local name = M.server_name()
+  local attached = #M.active_clients(bufnr)
+  local all = #M.active_clients(nil)
+  local resolved = nil
+  if vim.lsp and vim.lsp.config then
+    local ok, entry = pcall(function()
+      return vim.lsp.config[name]
+    end)
+    if ok and type(entry) == "table" then
+      resolved = entry
+    end
+  end
+  return {
+    server = name,
+    bin = bin,
+    bin_available = util.bin_available(bin),
+    cmd = M.get_cmd(),
+    clients = all,
+    attached = attached,
+    root = M.find_root(bufnr),
+    resolutions = resolved,
+    lspconfig = (function()
+      local ok, configs = pcall(require, "lspconfig.configs")
+      if ok and type(configs) == "table" and configs[name] then
+        return true
+      end
+      return false
+    end)(),
+    snippet_status = (function()
+      local ok, sn = pcall(require, "pengus.snippets")
+      return ok and sn.status and sn.status() or nil
+    end)(),
+  }
 end
 
 --- Arranca el LSP para el buffer actual (usado por :PenguLspStart y por el

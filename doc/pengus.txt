@@ -16,7 +16,7 @@ CONTENIDO                                    *pengus-contents*
 ==============================================================================
 1. INTRODUCCIÓN                                     *pengus-introduction*
 
-penguscript-nvim proporciona soporte completo para PenguScript 0.22.x
+penguscript-nvim proporciona soporte completo para PenguScript 0.26.x
 (extensiones .pengu y .d.pengu, filetype "pengus"):
 
   - Servidor LSP `psc lsp --stdio`, arrancado automáticamente y con
@@ -39,8 +39,15 @@ penguscript-nvim proporciona soporte completo para PenguScript 0.22.x
   - Comandos para todo el toolchain `psc`: compilación, ejecución, tests,
     formato, documentación, bindings C (.h -> .d.pengu), assets y mantenimiento.
   - 128 snippets canónicos en inglés (snippets/pengus.json), los mismos que
-    la extensión de VS Code, válidos para LuaSnip, LazyVim, blink.cmp y
-    mini.snippets.
+    la extensión de VS Code, disponibles en blink.cmp (sin configurar nada,
+    incluso con el preset `default`), LuaSnip y mini.snippets. El estado se
+    consulta con `:PenguSnippets`.
+  - C real dentro de los bloques `antiquus`: resaltado con el resaltador de C
+    de Neovim y, si `clangd` está en el $PATH, LSP completo (diagnósticos,
+    hover, definición, referencias, rename, firma y autocompletado). Ver
+    |pengus-antiquus|.
+  - `:PenguDoctor`/`:checkhealth pengus` comprueban binario, cliente LSP,
+    configuración de lspconfig, snippets y clangd en un solo sitio.
 
 Requiere el binario `psc` en el $PATH (o configurar su ruta con
 `bin_path`/`$PSC_BIN_PATH`). No depende de
@@ -90,7 +97,19 @@ Con vim-plug: >
     },
     format_on_save = false,            -- true para formatear al guardar
     highlight = { treesitter = "auto", colors = {} },
-    snippets = true,                   -- LuaSnip (si está instalado)
+    snippets = {                       -- o `true`/`false`
+      enabled = true,
+      blink = "auto",                  -- "auto" | true | false
+      luasnip = "auto",
+    },
+    antiquus = {                       -- C dentro de bloques `antiquus`
+      enabled = true,
+      cmd = { "clangd" },
+      blink = "auto",                  -- fuente de completado para blink.cmp
+    },
+    code_lens = true,                  -- code lens del servidor (run/test)
+    folding = true,                    -- plegado con el servidor
+    document_highlight = true,         -- resalta referencias al cursor
   }
 <
 También se respetan las variables globales:
@@ -139,6 +158,16 @@ LSP:
   :PenguLspStart           Arranca el LSP en el buffer actual.
   :PenguLspRestart         Reinicia el servidor LSP.
   :PenguLspLog             Abre el log del LSP.
+  :PenguLspInfo            Estado del cliente, binario, lspconfig y snippets.
+
+Snippets y C embebido:
+  :PenguSnippets [install]
+                           Estado de los snippets (o instala el catálogo en
+                           stdpath("config")/snippets para motores que sólo
+                           miran ahí).
+  :PenguAntiquusStart      Arranca clangd para los bloques del buffer.
+  :PenguAntiquusRestart    Reinicia clangd.
+  :PenguAntiquusStop       Detiene clangd.
 
 El directorio de trabajo de los comandos lo controla la opción commands.cwd
 (por defecto, el directorio actual de Neovim). Ver |pengus-configuration|.
@@ -151,6 +180,17 @@ el plugin registra automáticamente el servidor en lspconfig.configs, por lo
 que `:LspInfo` y `require("lspconfig").pengus.setup { ... }` funcionan.
 La raíz del proyecto se busca con root_pattern sobre root_markers; si no hay
 marcadores, se usa el directorio del archivo (modo archivo suelto).
+
+El plugin se protege de configuraciones ajenas inválidas: si existe una
+entrada `vim.lsp.config["pengus"]` (por ejemplo en `opts.servers` de LazyVim)
+cuyo `cmd` apunta a un ejecutable inexistente, Neovim desadjuntaría el
+cliente al cargar el buffer. En ese caso el plugin corrige el `cmd` con el
+binario real y reintenta la adjunción. La causa y el estado se ven con
+`:PenguLspInfo` y `:checkhealth pengus`.
+
+Además se activan el code lens del servidor (con `:lua vim.lsp.codelens.run()`
+para lanzar `pengus.run`/`pengus.test`), el plegado con el servidor y el
+resaltado de referencias al mover el cursor.
 
 Sobrescritura del binario: >
   vim.g.pengus_bin_path = "/home/user/bin/pengu"
@@ -235,7 +275,41 @@ Los comandos aceptan una lista de argumentos o varargs:
   require("pengus").run({ "main.pengu", "--verbose" })
 
 ==============================================================================
-9. LICENCIA                                        *pengus-license*
+9. C EN BLOQUES `antiquus`                        *pengus-antiquus*
+
+Los cuerpos C de los bloques `antiquus` (siempre cadenas crudas `r"""` …
+`"""`) se resaltan con el resaltador de C de Neovim: el plugin carga
+`syntax/c.vim` en el cluster `@pengusC` al entrar en un buffer `pengus`.
+Funciona con el resaltador clásico; si `clangd` está en el $PATH se añade
+LSP real.
+
+Cómo funciona el LSP de C ~
+  Por cada bloque se genera un fichero C espejo en
+  `stdpath("cache")/pengus/antiquus/<hash>/<nombre>.c`, con una cabecera y
+  las líneas del cuerpo en la misma posición. Si el cuerpo es un fragmento
+  (`return ...;`), se envuelve en una función con los parámetros de la
+  declaración (`antiquus f with a as int into int:` → `static int f(int a)`);
+  si son declaraciones completas, se emiten tal cual. clangd trabaja sobre
+  esos espejos y el plugin traduce las posiciones a/. desde el buffer real:
+
+    - diagnósticos (source "clangd (antiquus)") sobre el código PenguScript;
+    - hover con la documentación de clangd (K);
+    - definición (gd) y referencias (gr), que saltan al buffer de origen;
+    - rename (<leader>rn), aplicado al código C del .pengu;
+    - signature help (<C-k>) y autocompletado (omnifunc y blink.cmp).
+
+  Si `clangd` no está instalado no se avisa: simplemente no hay C-LSP y el
+  resaltado sigue funcionando. Configuración: `antiquus.enabled`,
+  `antiquus.cmd` y `antiquus.blink` (ver |pengus-configuration|).
+
+Limitaciones ~
+  clangd no conoce los `#include` del proyecto fuera del cuerpo; pega en el
+  cuerpo los `#include` que necesites. Los tipos PenguScript se traducen a C
+  (`int`, `i64` → `long long`, `string` → `const char*`, `bool`, `f32`/`f64`
+  → `float`/`double`); un tipo propio se emite tal cual.
+
+==============================================================================
+10. LICENCIA                                       *pengus-license*
 
 MIT. Copyright (c) 2026 TuGatito. Ver el archivo LICENSE del repositorio.
 

@@ -510,6 +510,76 @@ function M.version()
   return out
 end
 
+--- Abre un buffer de solo lectura con `lines` y cierra con `q`.
+local function show_scratch(name, lines)
+  vim.cmd("botright new")
+  local buf = vim.api.nvim_get_current_buf()
+  vim.bo[buf].buftype = "nofile"
+  vim.bo[buf].bufhidden = "wipe"
+  vim.bo[buf].swapfile = false
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  pcall(vim.api.nvim_buf_set_name, buf, name)
+  vim.bo[buf].modifiable = false
+  vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = buf, desc = "Cerrar" })
+  return buf
+end
+
+--- Muestra el estado del plugin y del LSP en un buffer de solo lectura.
+-- Es la versión en texto de `:checkhealth pengus`.
+function M.lsp_info()
+  local lines = require("pengus.health").text()
+  show_scratch("pengus://lsp-info", lines)
+  return lines
+end
+
+--- `:PenguSnippets` → estado de los snippets; `:PenguSnippets install` copia
+-- el catálogo a `stdpath("config")/snippets/pengus.json` (respaldo sin motor).
+function M.snippets_report(arg)
+  local sn = require("pengus.snippets")
+  if arg == "install" then
+    local ok, dest = sn.install()
+    if ok then
+      notify("Catálogo de snippets instalado en " .. dest)
+    else
+      notify("No se pudo instalar el catálogo: " .. tostring(dest), vim.log.levels.ERROR)
+    end
+    return ok
+  end
+  local st = sn.status()
+  local lines = {
+    "# Snippets de PenguScript",
+    "",
+    ("Catálogo: %s (%d entradas)"):format(st.catalog, st.catalog_entries),
+    ("Snippets disponibles para `pengus`: %d"):format(st.count),
+    ("Motor principal: %s"):format(st.top_provider or "ninguno"),
+    "",
+    "## Proveedores",
+  }
+  local names = {}
+  for name in pairs(st.providers) do
+    names[#names + 1] = name
+  end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    lines[#lines + 1] = ("- %s → %s"):format(name, st.providers[name])
+  end
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = "## Rutas de búsqueda"
+  for _, p in ipairs(st.search_paths) do
+    lines[#lines + 1] = "- " .. p
+  end
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = "## Respaldo"
+  lines[#lines + 1] = ("- %s (%s)"):format(
+    st.fallback,
+    vim.fn.filereadable(st.fallback) == 1 and "presente" or "ausente"
+  )
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = "Ejecuta `:PenguSnippets install` para escribir la copia de respaldo."
+  show_scratch("pengus://snippets", lines)
+  return st
+end
+
 --------------------------------------------------------------------------------
 -- :PenguFmt (a través de `psc fmt --stdin`)
 --------------------------------------------------------------------------------

@@ -29,6 +29,7 @@ local function setup_submodules()
   require("pengus.lsp").setup()
   require("pengus.commands").setup()
   require("pengus.highlights").setup(c)
+  require("pengus.antiquus").setup(c)
   require("pengus.snippets").setup(c)
 end
 

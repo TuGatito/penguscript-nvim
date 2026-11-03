@@ -30,6 +30,8 @@ Lightweight, zero mandatory third-party dependencies, and fully compatible with 
   - Priority completion capabilities for **`blink.cmp`** (modern LazyVim default) and **`cmp-nvim-lsp`**.
   - Automatic registration in `nvim-lspconfig` for `:LspInfo` integration.
   - Hover docs (`K`), definition (`gd`), references (`gr`), rename (`<leader>rn`), code actions (`<leader>ca`), signature help (`<C-k>`), diagnostics, and **inlay hints** for inferred types and type sizes (`≈ N B`), enabled on attach (`:PenguInlay`, `<leader>ih`).
+  - **Self-healing setup**: if an external `vim.lsp.config["pengus"]` (e.g. LazyVim `opts.servers`) points at a non-executable binary, the plugin fixes the `cmd` and re-attaches instead of silently detaching. Check `:PenguLspInfo` / `:checkhealth pengus`.
+  - **Code lens**, LSP folding and cursor document highlights enabled on attach.
 - 🚨 **Navigable Quickfix for Compilation and Tests**:
   - Automatically parses PenguScript diagnostics (`file:line:column [E0000] message`).
   - Pressing `<Enter>`, `:cnext`, or `:cprev` jumps directly to the exact file, line, and column.
@@ -46,12 +48,16 @@ Lightweight, zero mandatory third-party dependencies, and fully compatible with 
   - Idiomatic expressions: `or else`, `or return`, `is present`, `is not present`, `not in`, and type conversions with `to`.
   - Visual distinction for private identifiers starting with an underscore (`_private`).
   - Automatic **Treesitter** highlighting when a parser is detected (Neovim $\ge$ 0.10).
+- 🧬 **Real C inside `antiquus` blocks**:
+  - The `r""" … """` bodies are highlighted with Neovim's own C syntax (`syntax/c.vim` through `@pengusC`).
+  - If `clangd` is on your `$PATH`, each block gets a full C LSP: diagnostics mapped onto the `.pengu` buffer, hover, definition, references, rename, signature help and completion (also through `blink.cmp`).
+  - `:PenguAntiquusStart`, `:PenguAntiquusRestart` and `:PenguAntiquusStop` control it.
 - 🪄 **Contextual C Binding Generation** (`:PenguBind`):
   - Running `:PenguBind` while editing a C header (`.h` or `.hpp`) automatically detects the buffer and opens the generated `.d.pengu` file in a vertical split.
 - 🏃 **Interactive Execution and Testing**:
   - `:PenguRun` in an integrated terminal with automatic buffer reuse (no stale terminal leaks).
   - `:PenguTest` with Quickfix results and `:PenguTestWatch` for continuous test execution on file changes.
-- ✂️ **173 Idiomatic Pengunic Snippets** (`snippets/pengus.json`):
+- ✂️ **128 Idiomatic Pengunic Snippets** (`snippets/pengus.json`):
   - Standard VS Code format; compatible with LuaSnip, `blink.cmp`, LazyVim, and `vim.snippet`.
   - Covers standard modules (`std.json`, `std.petitio`, `std.filum`, `std.builder`, `std.trial`) and Pengunic patterns (`if v as T is m:`, immutable `let`, `with:` builders).
 
@@ -253,8 +259,19 @@ require("pengus").setup {
     colors = {},         -- Highlight group overrides
   },
 
-  -- Enable snippet registration
-  snippets = true,
+  -- Snippets: blink.cmp, LuaSnip and the VS Code catalog
+  snippets = {
+    enabled = true,
+    blink = "auto",    -- "auto" | true | false
+    luasnip = "auto",
+  },
+
+  -- C inside `antiquus` blocks (clangd optional)
+  antiquus = {
+    enabled = true,
+    cmd = { "clangd" },
+    blink = "auto",
+  },
 
   -- Notifications via vim.notify
   notify = true,
@@ -323,7 +340,7 @@ Working with native C libraries is seamless:
 
 ### ✂️ Snippets Catalog
 
-[`snippets/pengus.json`](./snippets/pengus.json) contains **173 snippets** aligned with the Pengunic Style Guide:
+[`snippets/pengus.json`](./snippets/pengus.json) contains **128 snippets** aligned with the Pengunic Style Guide:
 
 | Trigger | Expansion / Pengunic Pattern |
 | :--- | :--- |
@@ -405,7 +422,7 @@ Ligero, sin dependencias obligatorias y compatible con Neovim **0.8+** en Linux,
 - 🏃 **Ejecución y pruebas interactivas**:
   - `:PenguRun` en terminal integrada sin dejar buffers huérfanos.
   - `:PenguTest` con salida a Quickfix y nuevo comando `:PenguTestWatch` para ejecución continua ante cambios.
-- ✂️ **173 snippets idiomáticos Pengunic** (`snippets/pengus.json`):
+- ✂️ **128 snippets idiomáticos Pengunic** (`snippets/pengus.json`):
   - Formato estándar VS Code, listos para LuaSnip, `blink.cmp`, LazyVim y `vim.snippet`.
   - Incluyen módulos estándar (`std.json`, `std.petitio`, `std.filum`, `std.builder`, `std.trial`) y patrones Pengunic (`if v as T is m:`, `let` inmutable, `with:` builders).
 
@@ -607,8 +624,19 @@ require("pengus").setup {
     colors = {},         -- Sobrescrituras de grupos de resaltado
   },
 
-  -- Habilita el registro de snippets
-  snippets = true,
+  -- Snippets: blink.cmp, LuaSnip y el catálogo de VS Code
+  snippets = {
+    enabled = true,
+    blink = "auto",    -- "auto" | true | false
+    luasnip = "auto",
+  },
+
+  -- C dentro de bloques `antiquus` (clangd opcional)
+  antiquus = {
+    enabled = true,
+    cmd = { "clangd" },
+    blink = "auto",
+  },
 
   -- Notificaciones mediante vim.notify
   notify = true,
@@ -677,7 +705,7 @@ El flujo de trabajo con cabeceras de C está totalmente optimizado:
 
 ### ✂️ Catálogo de Snippets
 
-El archivo [`snippets/pengus.json`](./snippets/pengus.json) cuenta con **173 snippets** organizados y adaptados a las directrices de la Guía de Estilo Pengunic:
+El archivo [`snippets/pengus.json`](./snippets/pengus.json) cuenta con **128 snippets** organizados y adaptados a las directrices de la Guía de Estilo Pengunic:
 
 | Trigger | Expansión / Patrón Pengunic |
 | :--- | :--- |
@@ -738,7 +766,7 @@ penguscript-nvim/
 ├── syntax/
 │   └── pengus.vim                     # Resaltado clásico completo (40 módulos stdlib)
 ├── snippets/
-│   └── pengus.json                    # Catálogo de 173 snippets en formato VS Code
+│   └── pengus.json                    # Catálogo de 128 snippets en formato VS Code
 └── lua/pengus/
     ├── init.lua                       # Punto de entrada y API pública en Lua
     ├── config.lua                     # Gestión de configuración y valores por defecto

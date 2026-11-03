@@ -1,6 +1,6 @@
 {
   "name": "penguscript-nvim",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Full PenguScript 2.0 language support for Neovim / LazyVim",
   "author": "TuGatito",
   "license": "MIT",

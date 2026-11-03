@@ -9,8 +9,35 @@ endif
 let g:loaded_pengus_plugin = 1
 
 " ---------------------------------------------------------------------------
+" C embebido en los cuerpos `antiquus`
+" ---------------------------------------------------------------------------
+" El cuerpo de un `antiquus` es C literal entre r""" y """: lo resaltamos con
+" `syntax/c.vim`. No se puede hacer desde `syntax/pengus.vim` porque Neovim
+" vuelve a aplicar la sintaxis tras el FileType y `:syntax clear` vacía el
+" cluster; desde el evento `Syntax` (que llega después) sí persiste.
+function! s:load_embedded_c() abort
+  let l:cur = get(b:, 'current_syntax', '')
+  unlet! b:current_syntax
+  silent! syntax include @pengusC syntax/c.vim
+  if !empty(l:cur) && empty(get(b:, 'current_syntax', ''))
+    let b:current_syntax = l:cur
+  endif
+  let b:pengus_embedded_c = 1
+endfunction
+
+augroup pengus_embedded_c
+  autocmd!
+  autocmd Syntax pengus call s:load_embedded_c()
+augroup END
+
+" ---------------------------------------------------------------------------
 " Compilación, ejecución y diagnóstico
 " ---------------------------------------------------------------------------
+
+" C embebido en `antiquus`: arranca/reinicia/para clangd
+command! -nargs=0 PenguAntiquusStart lua require("pengus.lsp").start_antiquus()
+command! -nargs=0 PenguAntiquusRestart lua require("pengus.antiquus").restart()
+command! -nargs=0 PenguAntiquusStop lua require("pengus.antiquus").stop()
 
 " Compila el proyecto (psc build [args...])
 command! -nargs=* -complete=file PenguBuild lua require("pengus.commands").build(<f-args>)
@@ -98,6 +125,15 @@ command! -nargs=0 PenguLspLog lua require("pengus.lsp").open_log()
 
 " Alterna los Inlay Hints del buffer actual
 command! -nargs=0 PenguInlay lua require("pengus.lsp").toggle_inlay()
+
+" Muestra el estado del LSP y del plugin (binario, config efectiva, clientes,
+" snippets y clangd). Equivalente en texto a `:checkhealth pengus`.
+command! -nargs=0 PenguLspInfo lua require("pengus.commands").lsp_info()
+
+" Estado de los snippets (motor detectado, número disponible y rutas).
+" Con `install`, copia el catálogo a `stdpath("config")/snippets/pengus.json`.
+command! -nargs=? PenguSnippets
+      \ lua require("pengus.commands").snippets_report(<q-args>)
 
 " ---------------------------------------------------------------------------
 " Autocomandos (LSP, Treesitter, formato al guardar) con la configuración

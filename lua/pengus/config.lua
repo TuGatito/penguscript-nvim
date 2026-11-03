@@ -86,6 +86,16 @@ local defaults = {
     severity_sort = true,
   },
 
+  --- Code lens del LSP (`▶ run` / `✓ test` sobre funciones y tests).
+  code_lens = true,
+
+  --- Plegado con el servidor LSP (`foldingRange`) cuando lo anuncia.
+  -- `false` deja el plegado a Treesitter, indentación u otro plugin.
+  folding = true,
+
+  --- Resalta las referencias del símbolo bajo el cursor (`documentHighlight`).
+  document_highlight = true,
+
   --- Keymaps LSP por buffer. `false` desactiva todos.
   keymaps = {
     enabled = true,
@@ -140,10 +150,31 @@ local defaults = {
     colors = {},
   },
 
-  --- Registra snippets (weave, rune, if, for, ...) en LuaSnip si está
-  -- instalado. Con Neovim 0.10+ los snippets también se pueden consultar
-  -- mediante `vim.snippet` si usas una fuente que los provea.
-  snippets = true,
+  --- Snippets (`weave`, `rune`, `if`, `for`, ...). `snippets/pengus.json` es
+  -- el mismo catálogo que usa la extensión de VS Code y se conecta con el
+  -- motor disponible:
+  --   * blink.cmp  → se añade la raíz del plugin a su `search_paths`.
+  --   * LuaSnip    → `loaders.from_vscode.lazy_load`.
+  --   * ninguno    → `:PenguSnippets install` copia el catálogo a
+  --                  `stdpath("config")/snippets/pengus.json`.
+  -- LSP de C dentro de los cuerpos `antiquus` mediante clangd.
+  -- `false` lo desactiva; si clangd no está en el PATH se ignora en silencio.
+  antiquus = {
+    enabled = true,
+    --- Ejecutable de clangd (o tabla con argumentos).
+    cmd = { "clangd" },
+    --- Completado con blink.cmp dentro de los cuerpos C ("auto" | false).
+    blink = "auto",
+  },
+
+  -- `snippets = false` (o `{ enabled = false }`) desactiva todo.
+  snippets = {
+    enabled = true,
+    --- Integrar con blink.cmp ("auto" | false).
+    blink = "auto",
+    --- Integrar con LuaSnip ("auto" | false).
+    luasnip = "auto",
+  },
 
   --- Emite avisos mediante `vim.notify`.
   notify = true,
@@ -181,6 +212,12 @@ local function normalize(opts)
   if opts.settings ~= nil then
     opts.lsp.settings = opts.lsp.settings or opts.settings
     opts.settings = nil
+  end
+  -- opts.snippets: true/false -> tabla (compatibilidad con 2.x)
+  if opts.snippets == true then
+    opts.snippets = { enabled = true }
+  elseif opts.snippets == false then
+    opts.snippets = { enabled = false }
   end
   return opts
 end

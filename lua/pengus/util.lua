@@ -87,6 +87,26 @@ function M.resolve_bin(cfg)
   return vim.fn.expand(candidates[1])
 end
 
+--- Lista ordenada de fuentes de las que se puede resolver el binario.
+-- Se usa en mensajes de error y en `:checkhealth pengus`.
+function M.bin_sources(cfg)
+  cfg = cfg or require("pengus.config").get()
+  local out = {}
+  local function add(label, v)
+    if type(v) == "string" and v ~= "" then
+      table.insert(out, ("%s=%s"):format(label, v))
+    end
+  end
+  add("config.bin_path", cfg.bin_path)
+  add("vim.g.pengus_bin_path", vim.g.pengus_bin_path)
+  add("vim.g.psc_bin_path", vim.g.psc_bin_path)
+  add("$PSC_BIN_PATH", vim.env.PSC_BIN_PATH)
+  add("$PENGU_BIN_PATH", vim.env.PENGU_BIN_PATH)
+  table.insert(out, "PATH:psc")
+  table.insert(out, "PATH:pengu")
+  return out
+end
+
 --- ¿Existe el binario indicado (ruta absoluta o ejecutable en el PATH)?
 function M.bin_available(bin)
   if not bin or bin == "" then
@@ -251,6 +271,32 @@ end
 function M.job_wait(jid, timeout_ms)
   local res = vim.fn.jobwait({ jid }, timeout_ms or 30000)
   return res[1]
+end
+
+--- Ejecuta `cmd` de forma síncrona y devuelve stdout+stderr combinados.
+-- `nil` si el proceso no pudo arrancar. Pensado para diagnósticos
+-- (`psc version`), nunca para comandos interactivos.
+function M.capture(cmd, timeout_ms)
+  local lines = {}
+  local jid = vim.fn.jobstart(cmd, {
+    stdout_buffered = true,
+    stderr_buffered = true,
+    on_stdout = function(_, data)
+      for _, l in ipairs(data or {}) do
+        lines[#lines + 1] = l
+      end
+    end,
+    on_stderr = function(_, data)
+      for _, l in ipairs(data or {}) do
+        lines[#lines + 1] = l
+      end
+    end,
+  })
+  if jid <= 0 then
+    return nil
+  end
+  vim.fn.jobwait({ jid }, timeout_ms or 5000)
+  return table.concat(lines, "\n")
 end
 
 return M

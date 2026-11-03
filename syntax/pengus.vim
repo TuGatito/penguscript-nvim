@@ -205,8 +205,11 @@ syn region  pengusRawString   start=+\<[rR]"+ skip=+\\\\\|\\"+ end=+"+ contains=
 syn region  pengusTripleString start=+"""+ end=+"""+
           \ contains=pengusEscape,pengusInterpolation,@Spell
 
-" Cadenas crudas multilínea: r"""...""" (cuerpos `antiquus`, shaders, regex)
-syn region  pengusRawTripleString start=+\<[rR]"""+ end=+"""+ contains=@Spell
+" Cadenas crudas multilínea: r"""...""" (cuerpos `antiquus`, shaders, regex).
+" El cuerpo C se resalta con `syntax/c.vim`: el cluster @pengusC se rellena
+" desde `plugin/pengus.vim` (autocmd `Syntax`), porque cargarlo desde aquí
+" deja el cluster vacío cuando Neovim vuelve a aplicar la sintaxis.
+syn region  pengusRawTripleString start=+\<[rR]"""+ end=+"""+ contains=@pengusC
 
 " Caracteres literales: 'A', '\n', '\x41'
 syn match   pengusCharacter   "'\%([^'\\]\|\\\%(.\|x\x\{2}\|u{\x\{1,6}}\|u\x\{4}\|U\x\{8}\)\)'"
