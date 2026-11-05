@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Neovim](https://img.shields.io/badge/Neovim-0.8+-green.svg)](https://neovim.io)
-[![PenguScript](https://img.shields.io/badge/PenguScript-2.16+-orange.svg)](https://github.com/TuGatito/PenguScript)
+[![PenguScript](https://img.shields.io/badge/PenguScript-0.31+-orange.svg)](https://github.com/TuGatito/PenguScript)
 
 🌐 **Language / Idioma:** [🇬🇧 English](#-english) • [🇪🇸 Español](#-español)
 
@@ -18,7 +18,7 @@
 Lightweight, zero mandatory third-party dependencies, and fully compatible with Neovim **0.8+** across Linux, macOS, and Windows.
 
 > [!NOTE]
-> Tailored for the **PenguScript 0.21+** language specification and toolchain (covering `LANGUAGE_Spanish.md` and the official Pengunic Style Guide).
+> Tailored for the **PenguScript 0.31+** language specification and toolchain (covering the official `LANGUAGE.md` and the Pengunic Style Guide).
 
 ---
 
@@ -41,8 +41,9 @@ Lightweight, zero mandatory third-party dependencies, and fully compatible with 
   - **Bounded Indentation**: Search loops back-guarded with a strict budget to prevent keystroke lag on `<CR>`.
   - **Optimized Syntax**: Synchronisation anchored to top-level declarations rather than expensive backward regex backtracking.
   - **Non-destructive Formatting**: Buffer updates via slice diffs (only touching modified ranges) to preserve folds, cursor marks, and undo history.
+- 🧵 **Stackful coroutines**: snippets for `std.coro` (`coro`, `coro0`, `cororesume`, `coroabandon`) with explicit `resume`/`yield`, no hidden scheduler.
 - 🎨 **Complete Syntax Highlighting** (`syntax/pengus.vim`):
-  - Full coverage of all **40 standard library modules** (`spark`, `json`, `petitio`, `filum`, `builder`, `compressus`, `lingua`, `regulus`, `sourcemap`, etc.) plus `arca`.
+  - Full coverage of all **68 standard library modules** (`spark`, `json`, `petitio`, `filum`, `builder`, `compressus`, `lingua`, `regulus`, `sourcemap`, etc.) plus `arca`.
   - Keywords and block statements: `antiquus`, `unsafe:`, `do:`, `or:`, `many`, `shard`, `where`.
   - Soft keywords (`frozen`, `inline`, `ritual`) and built-in concepts.
   - Idiomatic expressions: `or else`, `or return`, `is present`, `is not present`, `not in`, and type conversions with `to`.
@@ -391,7 +392,7 @@ Working with native C libraries is seamless:
 Ligero, sin dependencias obligatorias y compatible con Neovim **0.8+** en Linux, macOS y Windows.
 
 > [!NOTE]
-> Diseñado específicamente para el toolchain y especificación oficial de **PenguScript 0.21+** (cubriendo `LANGUAGE_Spanish.md` y la Guía de Estilo Pengunic).
+> Diseñado específicamente para el toolchain y especificación oficial de **PenguScript 0.31+** (cubriendo el `LANGUAGE.md` oficial y la Guía de Estilo Pengunic).
 
 ---
 
@@ -410,8 +411,9 @@ Ligero, sin dependencias obligatorias y compatible con Neovim **0.8+** en Linux,
   - **Sangría acotada**: Búsqueda hacia atrás con límite (*budget*) para eliminar congelamientos o lag al pulsar `Enter`.
   - **Sintaxis optimizada**: Sincronización anclada en declaraciones de nivel superior en lugar de escaneos masivos hacia atrás.
   - **Formateo no destructivo**: Reemplazo de buffer por *slice diff* (solo actualiza el rango modificado), conservando folds, marcas y el historial de deshacer (*undo tree*).
+- 🧵 **Corrutinas stackful**: snippets para `std.coro` (`coro`, `coro0`, `cororesume`, `coroabandon`) con `resume`/`yield` explícitos y sin planificador oculto.
 - 🎨 **Resaltado de sintaxis completo** (`syntax/pengus.vim`):
-  - Cobertura de los **40 módulos de la biblioteca estándar** (`spark`, `json`, `petitio`, `filum`, `builder`, `compressus`, `lingua`, `regulus`, `sourcemap`, etc.) y `arca`.
+  - Cobertura de los **68 módulos de la biblioteca estándar** (`spark`, `json`, `petitio`, `filum`, `builder`, `compressus`, `lingua`, `regulus`, `sourcemap`, etc.) y `arca`.
   - Palabras clave y sentencias de bloque: `antiquus`, `unsafe:`, `do:`, `or:`, `many`, `shard`, `where`.
   - Palabras clave blandas (`frozen`, `inline`, `ritual`) y conceptos integrados.
   - Expresiones idiomáticas: `or else`, `or return`, `is present`, `is not present`, `not in` y conversión con `to`.
@@ -764,7 +766,7 @@ penguscript-nvim/
 ├── indent/
 │   └── pengus.vim                     # Motor de sangría automático acotado
 ├── syntax/
-│   └── pengus.vim                     # Resaltado clásico completo (40 módulos stdlib)
+│   └── pengus.vim                     # Resaltado clásico completo (68 módulos stdlib)
 ├── snippets/
 │   └── pengus.json                    # Catálogo de 128 snippets en formato VS Code
 └── lua/pengus/
