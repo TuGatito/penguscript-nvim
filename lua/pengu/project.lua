@@ -24,6 +24,19 @@ function M.find_root(bufnr)
 	return nil
 end
 
+---Raíz del proyecto para una ruta arbitraria.
+---@param path string
+---@return string
+function M.root_for_path(path)
+	local start = vim.fs.dirname(vim.fn.fnamemodify(path, ":p"))
+	local markers = config.get().root_markers or { "pengu.toml" }
+	local root = vim.fs.root(start, markers)
+	if root then
+		return vim.fn.fnamemodify(root, ":p"):gsub("/$", "")
+	end
+	return vim.fn.fnamemodify(vim.fn.getcwd(), ":p"):gsub("/$", "")
+end
+
 ---Raíz del proyecto o el directorio actual como último recurso.
 ---@param bufnr integer|nil
 ---@return string

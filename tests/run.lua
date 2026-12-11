@@ -106,6 +106,65 @@ test("on_attach sin capacidades no falla", function()
 	attach.attach({ server_capabilities = {} }, bufnr)
 end)
 
+test("comandos de usuario", function()
+	for _, name in ipairs({
+		"PenguRun",
+		"PenguRunProject",
+		"PenguBuild",
+		"PenguBuildProject",
+		"PenguCheck",
+		"PenguCheckProject",
+		"PenguTest",
+		"PenguFmt",
+		"PenguDoctor",
+		"PenguSize",
+		"PenguDoc",
+		"PenguLspRestart",
+		"PenguGotoModule",
+		"PenguSizeAt",
+	}) do
+		assert(vim.fn.exists(":" .. name) == 2, "falta :" .. name)
+	end
+end)
+
+test("quickfix parsea diagnósticos", function()
+	local quickfix = require("pengu.quickfix")
+	local items = quickfix.parse_text("src/main.pengu:3:7: error[E0001]: algo falló\n", "/tmp/x")
+	assert(#items == 1)
+	assert(items[1].filename == "/tmp/x/src/main.pengu")
+	assert(items[1].lnum == 3)
+	assert(items[1].col == 7)
+	assert(items[1].type == "E")
+	assert(items[1].code == "E0001")
+end)
+
+test("quickfix convierte check --json", function()
+	local quickfix = require("pengu.quickfix")
+	local items = quickfix.from_json({
+		ok = false,
+		diagnostics = {
+			{ code = "E0002", severity = "warning", message = "ojo", file = "/a.pengu", line = 2, column = 4 },
+		},
+	})
+	assert(#items == 1)
+	assert(items[1].type == "W")
+	assert(items[1].code == "E0002")
+end)
+
+test("argv de run/build", function()
+	local run = require("pengu.run")
+	local build = require("pengu.build")
+	local run_args = run.command("/tmp/a.pengu", { target = "js", passthrough = { "uno", "dos" } })
+	assert(run_args[1] == require("pengu.bin").path())
+	assert(run_args[2] == "run")
+	assert(run_args[3] == "/tmp/a.pengu")
+	assert(vim.tbl_contains(run_args, "js"))
+	assert(vim.tbl_contains(run_args, "--"))
+	local build_args = build.command("/tmp/a.pengu", { target = "cpp" })
+	assert(build_args[2] == "build")
+	assert(vim.tbl_contains(build_args, "cpp"))
+end)
+
 test("health no falla", function()
 	vim.cmd("checkhealth pengu")
 end)

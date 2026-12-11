@@ -20,3 +20,11 @@ y el versionado semántico.
   manual compatible con 0.10, sin duplicar clientes; semantic tokens, inlay
   hints, code lens (`pengu.runFile`), plegado, enlaces de módulo
   (`:PenguGotoModule`/`:PenguLinks`), keymaps opcionales y reinicio del servidor.
+- Fase 4: comandos `:PenguRun`, `:PenguRunProject`, `:PenguBuild`,
+  `:PenguBuildProject`, `:PenguCheck`, `:PenguCheckProject`, `:PenguTest`,
+  `:PenguFmt`, `:PenguFmtCheck`, `:PenguDoctor`, `:PenguSize`, `:PenguDoc`,
+  `:PenguBindgen`, `:PenguNew`, `:PenguInit`, `:PenguAdd`, `:PenguRemove`,
+  `:PenguInstall`, `:PenguUpdate`, `:PenguAudit`, `:PenguClean`, `:PenguSizeAt`,
+  `:PenguRefreshSizes` y `:PenguPerf`; ejecución en terminal, build/check
+  asíncronos con `vim.system`, diagnósticos JSON en quickfix y formato LSP con
+  fallback a `pengu fmt`.
