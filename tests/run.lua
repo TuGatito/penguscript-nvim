@@ -83,6 +83,29 @@ test("sintaxis completa", function()
 	assert(syntax_at(line, col + 7) == "penguVariant", "Red no es variante")
 end)
 
+test("configuración LSP", function()
+	local lsp = require("pengu.lsp")
+	local cfg = lsp.make_config()
+	assert(cfg.cmd[2] == "lsp", "cmd=" .. vim.inspect(cfg.cmd))
+	assert(cfg.init_options.inlayHints.sizes == false)
+	assert(cfg.init_options.hover.sizes == true)
+	assert(type(cfg.on_attach) == "function")
+	assert(type(vim.lsp.commands["pengu.runFile"]) == "function")
+
+	if type(vim.lsp.config) == "function" then
+		lsp.setup()
+		local registered = vim.lsp.config("pengu")
+		assert(registered and registered.cmd, "LSP sin registrar")
+		assert(registered.cmd[2] == "lsp")
+	end
+end)
+
+test("on_attach sin capacidades no falla", function()
+	local attach = require("pengu.lsp.on_attach")
+	local bufnr = vim.api.nvim_get_current_buf()
+	attach.attach({ server_capabilities = {} }, bufnr)
+end)
+
 test("health no falla", function()
 	vim.cmd("checkhealth pengu")
 end)

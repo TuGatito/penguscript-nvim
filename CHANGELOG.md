@@ -16,3 +16,7 @@ y el versionado semántico.
   tipos, literales, interpolación `#{...}`, Unicode y todos los operadores),
   enlaces exclusivos a grupos estándar para compatibilidad con cualquier tema,
   fixture `all_syntax.pengu` y tests de resaltado.
+- Fase 3: integración LSP nativa (`pengu lsp`) para Neovim 0.11+ y arranque
+  manual compatible con 0.10, sin duplicar clientes; semantic tokens, inlay
+  hints, code lens (`pengu.runFile`), plegado, enlaces de módulo
+  (`:PenguGotoModule`/`:PenguLinks`), keymaps opcionales y reinicio del servidor.
