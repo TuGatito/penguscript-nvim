@@ -70,6 +70,7 @@ syn keyword penguType int64 bigint number
 syn match penguDot /\./
 syn match penguDelimiter /[()\[\]{}]/
 syn match penguSeparator /[,:]/
+syn keyword penguOperator and or not
 syn match penguOperator /<=>\|\.\.\.\|<<=\|>>=\|\.\.<\|->\|::\|==\|!=\|<=\|>=\|+=\|-=\|\*=\|\/=\|%=\|&=\||=\|\^=\|<<\|>>\|\.\.\|[=+\-*\/%&|^~!<>?]/
 syn match penguVariant /\%(::\)\@<=[A-Z][A-Za-z0-9_]*\>/
 
