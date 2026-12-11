@@ -41,3 +41,9 @@ y el versionado semántico.
   opcional con `vim.treesitter.start` y consultas de resaltado, indentación,
   plegado, locals e inyecciones, con job de CI que verifica que el parser
   generado está al día.
+
+### Fixed
+
+- Arranque explícito del LSP cuando lazy.nvim carga el plugin desde
+  `ft = "pengu"` y el FileType actual ya se disparó.
+- Resaltado de los operadores lógicos `and`, `or` y `not`.

@@ -117,8 +117,19 @@ function M.setup()
 		end
 	end
 
-	if not setup_native() then
+	local native = setup_native()
+	if not native then
 		setup_legacy()
+	end
+
+	-- Si lazy.nvim carga el plugin desde `ft = "pengu"`, el autocmd de
+	-- `vim.lsp.enable` puede registrarse después del FileType actual. Arranca
+	-- explícitamente el buffer visible una sola vez.
+	local bufnr = vim.api.nvim_get_current_buf()
+	if vim.bo[bufnr].filetype == "pengu" and #vim.lsp.get_clients({ bufnr = bufnr, name = "pengu" }) == 0 then
+		local cfg = M.make_config()
+		cfg.root_dir = root_for(bufnr)
+		vim.lsp.start(cfg, { bufnr = bufnr })
 	end
 end
 
