@@ -162,33 +162,30 @@ local function bracket_balance(lnum)
 	return balance
 end
 
+---Ancho de la indentación real de una línea, sin evaluar indentexpr.
+---@param lnum integer
+---@return integer
+local function line_indent(lnum)
+	local whitespace = vim.fn.getline(lnum):match("^%s*") or ""
+	return vim.fn.strdisplaywidth(whitespace)
+end
+
 ---¿La línea está dentro de un bloque `declare`/`extern`?  Sus entradas son
 ---declaraciones, no cuerpos de función.
 ---@param lnum integer
 ---@return boolean
 local function inside_decl_block(lnum)
-	local indent = vim.fn.indent(lnum)
+	local indent = line_indent(lnum)
 	local i = lnum - 1
 	while i >= 1 do
 		local line = vim.fn.getline(i)
 		local code = trim(code_only(line))
-		if code ~= "" and vim.fn.indent(i) < indent then
+		if code ~= "" and line_indent(i) < indent then
 			return code:match("^%s*(declare|extern)%f[%W]") ~= nil
 		end
 		i = i - 1
 	end
 	return false
-end
-
-local function previous_indent(lnum)
-	local prev = lnum - 1
-	while prev >= 1 and trim(vim.fn.getline(prev)) == "" do
-		prev = prev - 1
-	end
-	if prev < 1 then
-		return 0
-	end
-	return vim.fn.indent(prev)
 end
 
 ---Indentación para `indentexpr`.
@@ -209,7 +206,7 @@ function M.get_indent()
 		return 0
 	end
 
-	local prev_indent = vim.fn.indent(prev_lnum)
+	local prev_indent = line_indent(prev_lnum)
 	local current = vim.fn.getline(lnum)
 	local code = trim(code_only(current))
 	local indent = prev_indent
