@@ -33,3 +33,6 @@ y el versionado semántico.
   LuaSnip; indentación de 2 espacios para funciones, control, runes, omens,
   switches, declares, continuaciones entre paréntesis y dedent de
   `else`/`when`/`until`.
+- Fase 6: documentación completa en `README.md` y `doc/pengu.txt`, salud con
+  recuento de snippets, CI para Neovim 0.10/0.11/nightly, versión 1.0.0 y guía
+  de migración desde el plugin antiguo de `pengus`.

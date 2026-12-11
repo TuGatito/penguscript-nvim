@@ -1,0 +1,176 @@
+*pengu.txt*  Soporte de PenguScript para Neovim
+
+Autor: TuGatito
+Licencia: MIT
+
+==============================================================================
+CONTENIDO                                             *pengu* *pengu.nvim*
+
+  1. Introducción ................................ |pengu-intro|
+  2. Instalación ................................. |pengu-install|
+  3. Configuración ............................... |pengu-config|
+  4. Comandos .................................... |pengu-commands|
+  5. LSP ......................................... |pengu-lsp|
+  6. Snippets e indentación ...................... |pengu-snippets|
+  7. Tree-sitter ................................. |pengu-treesitter|
+  8. Salud ....................................... |pengu-health|
+
+==============================================================================
+1. INTRODUCCIÓN                                            *pengu-intro*
+
+pengu.nvim da soporte a PenguScript 0.2 en Neovim y LazyVim: filetype `pengu`,
+sintaxis, LSP, compilación, ejecución, tests, formato, snippets, indentación y
+Tree-sitter opcional.
+
+El plugin usa el binario `pengu` del PATH. No compila el compilador. Instálalo
+desde el repositorio del lenguaje:
+
+  https://github.com/TuGatito/PenguScript
+
+Requisitos: Neovim 0.10+, `pengu` en PATH y un compilador de C++20 para el
+target `cpp`.
+
+==============================================================================
+2. INSTALACIÓN                                          *pengu-install*
+
+Con lazy.nvim / LazyVim:
+
+>lua
+>  return {
+>    {
+>      "TuGatito/penguscript-nvim",
+>      ft = "pengu",
+>      opts = {},
+>    },
+>  }
+<
+
+Sin gestor de plugins, añade el directorio al runtimepath y llama:
+
+>lua
+>  require("pengu").setup({})
+<
+
+==============================================================================
+3. CONFIGURACIÓN                                         *pengu-config*
+
+>lua
+>  require("pengu").setup({
+>    bin = nil,
+>    filetypes = { "pengu" },
+>    root_markers = { "pengu.toml", "pengu.lock", ".git" },
+>    lsp = {
+>      enabled = true,
+>      inlay_hints = true,
+>      inlay_sizes = false,
+>      hover_sizes = true,
+>      semantic_tokens = true,
+>      code_lens = true,
+>      folding = true,
+>      document_links = true,
+>      settings = {},
+>    },
+>    build = { target = "cpp", release = false, args = {} },
+>    run = { target = "cpp", release = false, args = {} },
+>    check = { on_save = false, args = {} },
+>    format = { on_save = false, timeout = 3000, conform = false },
+>    snippets = true,
+>    treesitter = "auto",
+>    keymaps = false,
+>    notify = true,
+>    terminal = "auto",
+>  })
+<
+
+`build.target` y `run.target` aceptan `"cpp"` o `"js"`.
+
+El formato al guardar está desactivado por defecto; actívalo con
+`format.on_save = true`. La comprobación al guardar se activa con
+`check.on_save = true`.
+
+Con `keymaps = true` se crean keymaps locales: `K`, `gd`, `gD`, `gr`,
+`<leader>rn`, `<leader>ca`, `<leader>cf`.
+
+==============================================================================
+4. COMANDOS                                            *pengu-commands*
+
+: PenguRun [args] [-- args]        Ejecuta el buffer actual.
+: PenguRunProject [args] [-- args] Ejecuta la entrada del proyecto.
+: PenguBuild [args]                Compila el buffer actual.
+: PenguBuildProject [args]         Compila la entrada del proyecto.
+: PenguCheck [args]                Analiza el buffer (quickfix).
+: PenguCheckProject [args]         Analiza el proyecto.
+: PenguTest [dir]                  Ejecuta *.test.pengu.
+: PenguFmt                         Formatea el buffer.
+: PenguFmtCheck [dir]              Comprueba el formato.
+: PenguDoctor [args]               Muestra el toolchain.
+: PenguSize [args]                 Mide tipos y alineación.
+: PenguDoc [args]                  Genera documentación Markdown.
+: PenguBindgen <cabecera> [args]   Genera un .d.pengu.
+: PenguNew <nombre> [args]         Crea un proyecto.
+: PenguInit [args]                 Inicializa el proyecto actual.
+: PenguAdd <spec>                  Añade una dependencia.
+: PenguRemove <alias>              Elimina una dependencia.
+: PenguInstall [args]              Instala dependencias.
+: PenguUpdate [args]               Actualiza dependencias.
+: PenguAudit                       Audita el lock.
+: PenguClean                       Borra la caché.
+: PenguLspRestart                  Reinicia el LSP.
+: PenguLspInfo                     Muestra los clientes LSP.
+: PenguGotoModule                  Abre el módulo de un invoke.
+: PenguLinks                       Lista enlaces de módulos.
+: PenguInlayToggle                 Alterna inlay hints.
+: PenguSizeAt                      Tamaño bajo el cursor.
+: PenguRefreshSizes                Refresca tamaños.
+: PenguPerf                        Tiempos del LSP.
+: PenguInfo                        Resumen del plugin.
+: PenguVersion                     Versión de pengu.
+
+Los argumentos tras `--` se pasan al programa ejecutado.
+
+==============================================================================
+5. LSP                                                      *pengu-lsp*
+
+El plugin configura `pengu lsp` con `vim.lsp.config` y `vim.lsp.enable` en
+Neovim 0.11+, y con `vim.lsp.start` en 0.10. La raíz se busca por `pengu.toml`,
+`pengu.lock` o `.git`.
+
+Capacidades: diagnósticos, hover, completion, firma, definición, referencias,
+rename, símbolos, formato, inlay hints, semantic tokens, plegado, code actions,
+document links y code lens. El code lens `▶ Ejecutar` ejecuta el archivo.
+
+==============================================================================
+6. SNIPPETS E INDENTACIÓN                             *pengu-snippets*
+
+Los snippets están en `snippets/pengu.json` (formato VSCode, 69 plantillas).
+Se registran en blink.cmp y, si está disponible, en LuaSnip.
+
+La indentación usa 2 espacios. Reconoce funciones, control, runes, omens,
+flags, enchanting, declare, extern, host, meld, constructores, destructores y
+operadores; dedenta `else`, `when` y `until`.
+
+==============================================================================
+7. TREE-SITTER                                      *pengu-treesitter*
+
+La gramática está en `tree-sitter/` con scanner de INDENT/DEDENT y queries.
+La sintaxis Vim sigue funcionando si no se instala el parser.
+
+>sh
+>  cd tree-sitter
+>  tree-sitter generate
+>  tree-sitter build --output pengu.so
+>  mkdir -p ~/.local/share/nvim/site/parser
+>  cp pengu.so ~/.local/share/nvim/site/parser/pengu.so
+<
+
+==============================================================================
+8. SALUD                                                  *pengu-health*
+
+>vim
+>  :checkhealth pengu
+<
+
+Comprueba Neovim, el binario, la versión, los subcomandos, `pengu doctor --json`,
+los compiladores C++, el LSP, los snippets y el parser Tree-sitter.
+
+vim:tw=78:ts=2:sw=2:et:ft=help:norl:

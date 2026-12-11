@@ -119,9 +119,9 @@ function M.check()
 		health.info("No hay un cliente LSP activo; se iniciará al abrir un archivo .pengu.")
 	end
 
-	local snippets = vim.fn.filereadable(plugin_root() .. "/snippets/pengu.json") == 1
-	if snippets then
-		health.ok("Snippets: snippets/pengu.json")
+	local snippets_ok, snippets = pcall(require, "pengu.snippets")
+	if snippets_ok and vim.fn.filereadable(snippets.path()) == 1 then
+		health.ok(("Snippets: %d plantillas en snippets/pengu.json"):format(snippets.count()))
 	else
 		health.warn("No se encontró snippets/pengu.json")
 	end
