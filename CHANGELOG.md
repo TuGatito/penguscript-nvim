@@ -36,3 +36,8 @@ y el versionado semántico.
 - Fase 6: documentación completa en `README.md` y `doc/pengu.txt`, salud con
   recuento de snippets, CI para Neovim 0.10/0.11/nightly, versión 1.0.0 y guía
   de migración desde el plugin antiguo de `pengus`.
+- Fase 7: gramática Tree-sitter (`tree-sitter/`), scanner de
+  `INDENT`/`DEDENT`/`SAME_INDENT`, parser C generado con ABI 14, integración
+  opcional con `vim.treesitter.start` y consultas de resaltado, indentación,
+  plegado, locals e inyecciones, con job de CI que verifica que el parser
+  generado está al día.

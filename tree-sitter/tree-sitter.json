@@ -1,0 +1,31 @@
+{
+  "grammars": [
+    {
+      "name": "pengu",
+      "camelcase": "Pengu",
+      "scope": "source.pengu",
+      "path": ".",
+      "file-types": [
+        "pengu"
+      ],
+      "highlights": "queries/highlights.scm",
+      "indents": "queries/indents.scm",
+      "folds": "queries/folds.scm",
+      "locals": "queries/locals.scm",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "Gramática Tree-sitter para PenguScript 0.2",
+    "authors": [
+      {
+        "name": "TuGatito"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/TuGatito/penguscript-nvim"
+    }
+  }
+}

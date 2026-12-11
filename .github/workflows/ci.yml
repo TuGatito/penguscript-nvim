@@ -31,3 +31,25 @@ jobs:
 
       - name: Ejecutar tests headless
         run: nvim --headless -u tests/minimal_init.lua -l tests/run.lua
+
+  tree-sitter:
+    name: Tree-sitter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar tree-sitter CLI
+        run: npm install -g tree-sitter-cli@0.26.11
+
+      - name: Generar y compilar el parser
+        run: |
+          cd tree-sitter
+          tree-sitter generate --abi 14
+          tree-sitter build --output /tmp/pengu.so
+
+      - name: Comprobar que el parser generado está actualizado
+        run: git diff --exit-code -- tree-sitter/src

@@ -126,10 +126,10 @@ function M.check()
 		health.warn("No se encontró snippets/pengu.json")
 	end
 
-	local ts_ok = pcall(function()
-		vim.treesitter.language.add("pengu")
+	local ts_ok, ts_loaded = pcall(function()
+		return vim.treesitter.language.add("pengu")
 	end)
-	if ts_ok then
+	if ts_ok and ts_loaded == true then
 		health.ok("Parser Tree-sitter de PenguScript disponible.")
 	else
 		health.info("Parser Tree-sitter no instalado; se usa syntax/pengu.vim.", {

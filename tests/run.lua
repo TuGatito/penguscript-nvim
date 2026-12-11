@@ -190,6 +190,20 @@ test("snippets cargados", function()
 	assert(snippets.load().main ~= nil)
 end)
 
+test("tree-sitter opcional", function()
+	local ts = require("pengu.integrations.treesitter")
+	ts.setup()
+	assert(type(ts.available()) == "boolean")
+	if ts.available() then
+		open(all_syntax)
+		assert(ts.start(0))
+		local ok, parser = pcall(vim.treesitter.get_parser, 0, "pengu")
+		assert(ok and parser ~= nil)
+		local tree = parser:parse()[1]
+		assert(tree:root():type() == "source_file")
+	end
+end)
+
 test("health no falla", function()
 	vim.cmd("checkhealth pengu")
 end)

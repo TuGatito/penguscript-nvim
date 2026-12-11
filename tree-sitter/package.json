@@ -1,0 +1,26 @@
+{
+  "name": "tree-sitter-pengu",
+  "version": "1.0.0",
+  "description": "Gramática Tree-sitter para PenguScript 0.2",
+  "author": "TuGatito",
+  "license": "MIT",
+  "main": "bindings/node",
+  "keywords": [
+    "tree-sitter",
+    "pengu",
+    "penguscript"
+  ],
+  "tree-sitter": [
+    {
+      "scope": "source.pengu",
+      "file-types": [
+        "pengu"
+      ],
+      "highlights": "queries/highlights.scm",
+      "indents": "queries/indents.scm",
+      "folds": "queries/folds.scm",
+      "locals": "queries/locals.scm",
+      "injections": "queries/injections.scm"
+    }
+  ]
+}
