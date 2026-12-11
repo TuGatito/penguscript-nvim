@@ -72,6 +72,7 @@ syn match penguDelimiter /[()\[\]{}]/
 syn match penguSeparator /[,:]/
 syn keyword penguOperator and or not
 syn match penguOperator /<=>\|\.\.\.\|<<=\|>>=\|\.\.<\|->\|::\|==\|!=\|<=\|>=\|+=\|-=\|\*=\|\/=\|%=\|&=\||=\|\^=\|<<\|>>\|\.\.\|[=+\-*\/%&|^~!<>?]/
+syn match penguOperator /#\%({\)\@!/
 syn match penguVariant /\%(::\)\@<=[A-Z][A-Za-z0-9_]*\>/
 
 " El comentario se define al final para que `--` gane al operador `-`.

@@ -78,6 +78,8 @@ test("sintaxis completa", function()
 	assert_syntax("@x", "penguSelf")
 	assert_syntax("->", "penguOperator")
 	assert_syntax("and", "penguOperator")
+	local hash_line, hash_col = find_line(all_syntax, "#texto")
+	assert(syntax_at(hash_line, hash_col) == "penguOperator", "# de longitud no es operador")
 
 	local line, col = find_line(all_syntax, "Color::Red")
 	assert(syntax_at(line, col + 5) == "penguOperator", ":: no es operador")
