@@ -66,6 +66,9 @@ local function is_function_open(code)
 	if code:match("^%s*operator%f[%W]") or code:match("^%s*mut%s+operator%f[%W]") then
 		return true
 	end
+	if code:match("^%s*(async|unsafe)%s+[%w_@]+%s*=") and code:match("%->") then
+		return true
+	end
 	if code:match("^%s*[%w_@]+%s*=") and code:match("%->") then
 		return true
 	end
@@ -97,6 +100,9 @@ function M.opens_block(line)
 	end
 
 	if code == "else" or code:match("^else%s+if%f[%W]") or code:match("^else%s+unless%f[%W]") then
+		return true
+	end
+	if code == "unsafe" then
 		return true
 	end
 	if is_control(code) then

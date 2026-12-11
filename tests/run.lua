@@ -184,6 +184,8 @@ test("indentación de bloques", function()
 	assert(indent_of({ "foo(", "  a,", ")" }, 3) == 0)
 	assert(indent_of({ "rune P", "  x: int" }, 2) == 2)
 	assert(indent_of({ "declare", "  leer = (x: int) -> int", "  escribir = (x: int) -> int" }, 3) == 2)
+	assert(indent_of({ "async cargar = -> void", "  esperar()" }, 2) == 2)
+	assert(indent_of({ "unsafe", "  leer()" }, 2) == 2)
 end)
 
 test("snippets cargados", function()
