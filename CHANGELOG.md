@@ -4,7 +4,7 @@ Todas las novedades relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado semántico.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-11
 
 ### Added
 
