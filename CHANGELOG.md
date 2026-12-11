@@ -28,3 +28,8 @@ y el versionado semántico.
   `:PenguRefreshSizes` y `:PenguPerf`; ejecución en terminal, build/check
   asíncronos con `vim.system`, diagnósticos JSON en quickfix y formato LSP con
   fallback a `pengu fmt`.
+- Fase 5: snippets VSCode de PenguScript (69 plantillas, incluidas FFI, host,
+  bits, memoria y match con guard) con integración automática en blink.cmp y
+  LuaSnip; indentación de 2 espacios para funciones, control, runes, omens,
+  switches, declares, continuaciones entre paréntesis y dedent de
+  `else`/`when`/`until`.

@@ -165,6 +165,31 @@ test("argv de run/build", function()
 	assert(vim.tbl_contains(build_args, "cpp"))
 end)
 
+local function indent_of(lines, lnum)
+	vim.cmd("enew!")
+	vim.bo.filetype = "pengu"
+	vim.bo.indentexpr = "v:lua.require'pengu.indent'.get_indent()"
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+	return vim.fn.indent(lnum)
+end
+
+test("indentación de bloques", function()
+	assert(indent_of({ "main = ->", '  io::println("x")' }, 2) == 2)
+	assert(indent_of({ "if listo", "  pasar()", "else", "  pasar()" }, 3) == 0)
+	assert(indent_of({ "switch valor", "  when 1 then", "    uno()", "  else", "    dos()" }, 5) == 4)
+	assert(indent_of({ "repeat", "  paso()", "until listo" }, 3) == 0)
+	assert(indent_of({ "foo(", "  a,", ")" }, 3) == 0)
+	assert(indent_of({ "rune P", "  x: int" }, 2) == 2)
+	assert(indent_of({ "declare", "  leer = (x: int) -> int", "  escribir = (x: int) -> int" }, 3) == 2)
+end)
+
+test("snippets cargados", function()
+	local snippets = require("pengu.snippets")
+	assert(vim.fn.filereadable(snippets.path()) == 1, "falta snippets/pengu.json")
+	assert(snippets.count() >= 54, "pocos snippets: " .. snippets.count())
+	assert(snippets.load().main ~= nil)
+end)
+
 test("health no falla", function()
 	vim.cmd("checkhealth pengu")
 end)
