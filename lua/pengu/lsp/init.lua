@@ -77,7 +77,7 @@ local function setup_legacy()
 		group = group,
 		pattern = filetypes,
 		callback = function(args)
-			if #vim.lsp.get_clients({ bufnr = args.buf, name = "pengu" }) > 0 then
+			if #util.lsp_clients({ bufnr = args.buf, name = "pengu" }) > 0 then
 				return
 			end
 			local cfg = M.make_config()
@@ -126,7 +126,7 @@ function M.setup()
 	-- `vim.lsp.enable` puede registrarse después del FileType actual. Arranca
 	-- explícitamente el buffer visible una sola vez.
 	local bufnr = vim.api.nvim_get_current_buf()
-	if vim.bo[bufnr].filetype == "pengu" and #vim.lsp.get_clients({ bufnr = bufnr, name = "pengu" }) == 0 then
+	if vim.bo[bufnr].filetype == "pengu" and #util.lsp_clients({ bufnr = bufnr, name = "pengu" }) == 0 then
 		local cfg = M.make_config()
 		cfg.root_dir = root_for(bufnr)
 		vim.lsp.start(cfg, { bufnr = bufnr })
@@ -135,7 +135,7 @@ end
 
 ---Reinicia los clientes LSP de PenguScript.
 function M.restart()
-	for _, client in ipairs(vim.lsp.get_clients({ name = "pengu" })) do
+	for _, client in ipairs(util.lsp_clients({ name = "pengu" })) do
 		pcall(function()
 			client:stop()
 		end)
@@ -159,7 +159,7 @@ function M.restart()
 		-- `vim.lsp.enable` solo arranca en el próximo FileType/BufReadPost; para el
 		-- buffer actual se arranca explícitamente.
 		local bufnr = vim.api.nvim_get_current_buf()
-		if vim.bo[bufnr].filetype == "pengu" and #vim.lsp.get_clients({ bufnr = bufnr, name = "pengu" }) == 0 then
+		if vim.bo[bufnr].filetype == "pengu" and #util.lsp_clients({ bufnr = bufnr, name = "pengu" }) == 0 then
 			local cfg = M.make_config()
 			cfg.root_dir = root_for(bufnr)
 			vim.lsp.start(cfg, { bufnr = bufnr })
@@ -171,7 +171,7 @@ end
 
 ---Muestra información de los clientes activos.
 function M.info()
-	local clients = vim.lsp.get_clients({ name = "pengu" })
+	local clients = util.lsp_clients({ name = "pengu" })
 	if #clients == 0 then
 		util.notify("No hay ningún cliente LSP de PenguScript activo", vim.log.levels.WARN)
 		return

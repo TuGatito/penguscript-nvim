@@ -8,10 +8,7 @@ local util = require("pengu.util")
 local M = {}
 
 local function formatting_client(bufnr)
-	if not vim.lsp.get_clients then
-		return nil
-	end
-	for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
+	for _, client in ipairs(util.lsp_clients({ bufnr = bufnr })) do
 		if client.server_capabilities.documentFormattingProvider then
 			return client
 		end

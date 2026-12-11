@@ -90,7 +90,7 @@ end
 function M.info()
 	local bin = require("pengu.bin")
 	local project = require("pengu.project")
-	local clients = vim.lsp.get_clients({ name = "pengu" })
+	local clients = require("pengu.util").lsp_clients({ name = "pengu" })
 	local lines = {
 		"pengu.nvim",
 		"  binario: " .. bin.path(),

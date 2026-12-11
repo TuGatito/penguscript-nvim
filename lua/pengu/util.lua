@@ -210,4 +210,17 @@ function M.trim(text)
 	return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+---Clientes LSP con compatibilidad para Neovim 0.10.
+---@param filter table|nil
+---@return table[]
+function M.lsp_clients(filter)
+	if type(vim.lsp.get_clients) == "function" then
+		return vim.lsp.get_clients(filter or {})
+	end
+	if type(vim.lsp.get_active_clients) == "function" then
+		return vim.lsp.get_active_clients(filter or {})
+	end
+	return {}
+end
+
 return M

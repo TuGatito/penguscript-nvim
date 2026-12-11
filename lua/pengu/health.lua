@@ -112,7 +112,7 @@ function M.check()
 		health.warn("No se encontró g++ ni clang++; `pengu run` y `pengu build` no podrán compilar.")
 	end
 
-	local clients = vim.lsp.get_clients({ name = "pengu" })
+	local clients = require("pengu.util").lsp_clients({ name = "pengu" })
 	if #clients > 0 then
 		health.ok(("%d cliente(s) LSP activo(s)."):format(#clients))
 	else
