@@ -14,7 +14,7 @@ set("suffixesadd", ".pengu,.d.pengu")
 set("iskeyword", "@,48-57,_,192-255")
 set("indentexpr", "v:lua.require'pengu.indent'.get_indent()")
 set("indentkeys", "0{,0},0),0],:,0#,!^F,o,O,e")
-set("makeprg", require("pengu.bin").path() .. " build")
+set("makeprg", require("pengu.bin").path() .. " build %")
 set(
   "errorformat",
   table.concat({

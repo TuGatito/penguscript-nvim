@@ -7,7 +7,7 @@ let current_compiler = "pengu"
 let s:save_cpo = &cpo
 set cpo&vim
 
-CompilerSet makeprg=pengu\ build
+CompilerSet makeprg=pengu\ build\ %
 CompilerSet errorformat=%f:%l:%c:\ %t%*[^:]:\ %m,%f:%l:\ %t%*[^:]:\ %m,%t%*[^:]:\ %m,%-G%.%#
 
 let &cpo = s:save_cpo
