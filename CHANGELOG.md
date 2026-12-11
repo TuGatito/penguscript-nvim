@@ -12,3 +12,7 @@ y el versionado semántico.
   filetype `pengu`, opciones de buffer (2 espacios, `--`, `.pengu/.d.pengu`),
   configuración, resolución del binario en PATH, raíz de proyecto por
   `pengu.toml`, enlaces de semantic tokens, health check, tests headless y CI.
+- Fase 2: sintaxis Vim completa para PenguScript 0.2 (declaraciones, control,
+  tipos, literales, interpolación `#{...}`, Unicode y todos los operadores),
+  enlaces exclusivos a grupos estándar para compatibilidad con cualquier tema,
+  fixture `all_syntax.pengu` y tests de resaltado.

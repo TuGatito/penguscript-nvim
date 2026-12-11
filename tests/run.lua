@@ -16,6 +16,32 @@ end
 
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local fixture = root .. "/tests/fixtures/project/src/main.pengu"
+local all_syntax = root .. "/tests/fixtures/project/src/all_syntax.pengu"
+
+local function open(path)
+	vim.cmd("edit " .. vim.fn.fnameescape(path))
+end
+
+local function find_line(text, needle)
+	for index, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+		local start = line:find(needle, 1, true)
+		if start then
+			return index, start
+		end
+	end
+	error("no se encontró «" .. needle .. "» en " .. text)
+end
+
+local function syntax_at(lnum, col)
+	local id = vim.fn.synID(lnum, col, 1)
+	return vim.fn.synIDattr(id, "name")
+end
+
+local function assert_syntax(needle, expected)
+	local line, col = find_line(all_syntax, needle)
+	local name = syntax_at(line, col)
+	assert(name == expected, ("«%s» -> %s (esperado %s)"):format(needle, name, expected))
+end
 
 test("filetype .pengu", function()
 	vim.cmd("edit " .. vim.fn.fnameescape(fixture))
@@ -34,6 +60,27 @@ test("config defaults", function()
 	assert(config.format.on_save == false)
 	assert(config.keymaps == false)
 	assert(config.run.target == "cpp")
+end)
+
+test("sintaxis completa", function()
+	open(all_syntax)
+	vim.cmd("syntax on")
+	assert_syntax("--", "penguComment")
+	assert_syntax("realm", "penguStructure")
+	assert_syntax("invoke", "penguInclude")
+	assert_syntax("uint32_t", "penguType")
+	assert_syntax("Punto", "penguTypeName")
+	assert_syntax("main = ->", "penguFunction")
+	assert_syntax("Hola", "penguString")
+	assert_syntax("#{", "penguInterpolation")
+	assert_syntax("'p'", "penguCharacter")
+	assert_syntax("1_000", "penguNumber")
+	assert_syntax("@x", "penguSelf")
+	assert_syntax("->", "penguOperator")
+
+	local line, col = find_line(all_syntax, "Color::Red")
+	assert(syntax_at(line, col + 5) == "penguOperator", ":: no es operador")
+	assert(syntax_at(line, col + 7) == "penguVariant", "Red no es variante")
 end)
 
 test("health no falla", function()
