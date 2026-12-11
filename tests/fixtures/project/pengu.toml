@@ -1,4 +1,4 @@
-[project]
-name = "pengus-test-fixture"
+[package]
+name = "pengu-nvim-fixture"
 version = "0.1.0"
 entry = "src/main.pengu"

@@ -1,11 +1,5 @@
-import std.spark
+-- Fixture mínimo usado por los tests del plugin.
+invoke "std/io"
 
-## Suma dos enteros.
-weave add with a as int, b as int into int:
-    return a + b
-
-weave main into int:
-    var total as int is calling add with 2, 3
-    var five is 5
-    calling println with "total"
-    return 0
+main = ->
+  io::println("pengu desde Neovim")

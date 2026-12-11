@@ -1,6 +1,16 @@
 # Artefactos generados
 doc/tags
 
+# Caché de PenguScript y de los tests
+.pengu-cache/
+tests/.cache/
+
+# Tree-sitter
+tree-sitter/build/
+*.so
+*.dylib
+*.dll
+
 # Editor / SO
 *.swp
 .vscode/

@@ -1,0 +1,14 @@
+# Changelog
+
+Todas las novedades relevantes de este proyecto se documentan aquí.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y el versionado semántico.
+
+## [Unreleased]
+
+### Added
+
+- Fase 1: esqueleto del plugin para PenguScript 0.2 (`pengu`), detección de
+  filetype `pengu`, opciones de buffer (2 espacios, `--`, `.pengu/.d.pengu`),
+  configuración, resolución del binario en PATH, raíz de proyecto por
+  `pengu.toml`, enlaces de semantic tokens, health check, tests headless y CI.

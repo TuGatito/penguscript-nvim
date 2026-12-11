@@ -1,9 +1,0 @@
-antiquus strlen_c with s as string into int:
-    r"""
-    #include <string.h>
-    return (int)strlen(s);
-    """
-
-weave main into int:
-    var n as int is calling strlen_c with "hola"
-    return n

@@ -1,23 +1,36 @@
 {
   "name": "penguscript-nvim",
-  "version": "2.4.0",
-  "description": "Full PenguScript 0.31 language support for Neovim / LazyVim",
+  "version": "1.0.0",
+  "description": "PenguScript language support for Neovim and LazyVim: syntax, LSP, build, run, test and formatting",
   "author": "TuGatito",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TuGatito/penguscript-nvim.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TuGatito/penguscript-nvim/issues"
+  },
   "keywords": [
     "penguscript",
     "pengu",
     "neovim",
     "nvim",
+    "lazyvim",
+    "lsp",
     "snippets",
-    "lazyvim"
+    "treesitter"
   ],
+  "main": "lua/pengu/init.lua",
   "contributes": {
     "snippets": [
       {
-        "language": "pengus",
-        "path": "./snippets/pengus.json"
+        "language": "pengu",
+        "path": "./snippets/pengu.json"
       }
     ]
+  },
+  "engines": {
+    "neovim": ">=0.10.0"
   }
 }
