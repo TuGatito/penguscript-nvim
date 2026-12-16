@@ -548,5 +548,177 @@
       "  ${4:pasar(i)}"
     ],
     "description": "Bucle sobre un rango"
+  },
+  "glifo": {
+    "prefix": "glyph",
+    "body": [
+      "glyph ${1:Mostrable}<${2:T}>",
+      "",
+      "  ${3:mostrar} = -> ${4:string}"
+    ],
+    "description": "Declara un glyph (concepto) con métodos requeridos"
+  },
+  "glifo-needs": {
+    "prefix": "glyph needs",
+    "body": [
+      "glyph ${1:Ficha}<${2:T}> needs ${3:Mostrable}",
+      "  ${4:etiqueta} = -> ${5:string}"
+    ],
+    "description": "Glyph que exige otro glyph"
+  },
+  "inscribir": {
+    "prefix": "inscribe",
+    "body": [
+      "inscribe ${1:Mostrable} for ${2:Punto}",
+      "  ${3:mostrar} = -> ${4:string}",
+      "    ${5:\"...\"}"
+    ],
+    "description": "Implementa un glyph para un rune"
+  },
+  "inscribir-unsafe": {
+    "prefix": "unsafe inscribe",
+    "body": [
+      "unsafe inscribe ${1:Send} for ${2:Rune}"
+    ],
+    "description": "Implementación unsafe de una capacidad automática"
+  },
+  "diferido": {
+    "prefix": "defer",
+    "body": [
+      "defer ${1:limpiar()}"
+    ],
+    "description": "Ejecuta una limpieza al salir del ámbito"
+  },
+  "diferido-bloque": {
+    "prefix": "defer bloque",
+    "body": [
+      "defer",
+      "  ${1:guardar_estado()}",
+      "  ${2:cerrar()}"
+    ],
+    "description": "Bloque diferido con varias sentencias"
+  },
+  "privado": {
+    "prefix": "private",
+    "body": [
+      "private ${1:normalizar} = (${2:x}: ${3:int}) -> ${4:int}",
+      "  ${5:x}"
+    ],
+    "description": "Declaración privada del realm"
+  },
+  "privado-campo": {
+    "prefix": "private campo",
+    "body": [
+      "  private ${1:saldo}: ${2:int}"
+    ],
+    "description": "Campo privado de un rune"
+  },
+  "privado-constructor": {
+    "prefix": "private constructor",
+    "body": [
+      "  private constructor(${1:inicial}: ${2:int})",
+      "    @${3:saldo} = ${1:inicial}"
+    ],
+    "description": "Constructor privado"
+  },
+  "privado-metodo": {
+    "prefix": "private metodo",
+    "body": [
+      "  private mut ${1:sumar} = (${2:x}: ${3:int}) -> ${4:void}",
+      "    ${5:@saldo += x}"
+    ],
+    "description": "Método privado de enchanting"
+  },
+  "tuberia": {
+    "prefix": "pipe",
+    "body": [
+      "  pipe ${1:normalizar}()"
+    ],
+    "description": "Pasa el sujeto como primer argumento de una función"
+  },
+  "tuberia-multiple": {
+    "prefix": "pipe multi",
+    "body": [
+      "  ${1:valor}",
+      "    pipe ${2:normalizar}()",
+      "    pipe ${3:formatear}(\"${4:etiqueta}\")"
+    ],
+    "description": "Cadena de tuberías en varias líneas"
+  },
+  "cadena-metodo": {
+    "prefix": "cadena",
+    "body": [
+      "  ${1:cuenta}",
+      "    .${2:depositar}(${3:10})",
+      "    .${4:resumen}()"
+    ],
+    "description": "Cadena de métodos multilínea"
+  },
+  "espejo": {
+    "prefix": "mirror",
+    "body": [
+      "${1:id_campo}, ${2:nombre_campo} = mirror<${3:Usuario}>"
+    ],
+    "description": "Reflexión estática de campos con mirror<Rune>"
+  },
+  "espejo-destructuring": {
+    "prefix": "mirror destructuring",
+    "body": [
+      "${1:id_campo}, ${2:nombre_campo} = mirror<${3:Usuario}>",
+      "${1:id_campo}.get(${4:usuario})"
+    ],
+    "description": "Desestructura los espejos de campos de un rune"
+  },
+  "propagacion": {
+    "prefix": "?",
+    "body": [
+      "${1:resultado}?"
+    ],
+    "description": "Propaga un error/opcional con el operador postfijo ?"
+  },
+  "parametro-default": {
+    "prefix": "param default",
+    "body": [
+      "${1:x}: ${2:int} = ${3:0}"
+    ],
+    "description": "Parámetro con valor por defecto"
+  },
+  "campo-default": {
+    "prefix": "campo default",
+    "body": [
+      "  ${1:activo}: ${2:bool} = ${3:true}"
+    ],
+    "description": "Campo con valor por defecto"
+  },
+  "mapa-shorthand": {
+    "prefix": "map shorthand",
+    "body": [
+      "{${1:nombre}, ${2:nivel}: ${3:\"alto\"}}"
+    ],
+    "description": "Literal de mapa con campo abreviado"
+  },
+  "retorno-ref": {
+    "prefix": "retorno ref",
+    "body": [
+      "${1:consultar} = (${2:x}: ${3:int}) -> ref<${4:Cuenta}>",
+      "  return @"
+    ],
+    "description": "Función que devuelve una referencia inmutable"
+  },
+  "retorno-mut-ref": {
+    "prefix": "retorno mut ref",
+    "body": [
+      "  mut ${1:depositar} = (${2:x}: ${3:int}) -> mut ref<${4:Cuenta}>",
+      "    return @"
+    ],
+    "description": "Método que devuelve una referencia mutable"
+  },
+  "iterable": {
+    "prefix": "iterable",
+    "body": [
+      "iter = -> ref<${1:Iterador}>",
+      "  ${2:Iterador(@)}"
+    ],
+    "description": "Protocolo iter/next para iterables personalizados"
   }
 }

@@ -18,7 +18,7 @@ CONTENIDO                                             *pengu* *pengu.nvim*
 ==============================================================================
 1. INTRODUCCIÓN                                            *pengu-intro*
 
-pengu.nvim da soporte a PenguScript 0.2 en Neovim y LazyVim: filetype `pengu`,
+pengu.nvim da soporte a PenguScript 0.4 en Neovim y LazyVim: filetype `pengu`,
 sintaxis, LSP, compilación, ejecución, tests, formato, snippets, indentación y
 Tree-sitter opcional.
 
@@ -142,12 +142,17 @@ document links y code lens. El code lens `▶ Ejecutar` ejecuta el archivo.
 ==============================================================================
 6. SNIPPETS E INDENTACIÓN                             *pengu-snippets*
 
-Los snippets están en `snippets/pengu.json` (formato VSCode, 69 plantillas).
+Los snippets están en `snippets/pengu.json` (formato VSCode, 91 plantillas).
 Se registran en blink.cmp y, si está disponible, en LuaSnip.
 
 La indentación usa 2 espacios. Reconoce funciones, control, runes, omens,
-flags, enchanting, declare, extern, host, meld, constructores, destructores y
-operadores; dedenta `else`, `when` y `until`.
+flags, enchanting, glyph, inscribe, defer, private, declare, extern, host,
+meld, constructores, destructores y operadores; dedenta `else`, `when` y
+`until`; alinea cadenas `.metodo()` y líneas `pipe`.
+
+Sintaxis 0.4 destacada: `glyph`, `inscribe`, `mirror`, `defer`, `private`,
+tuberías `pipe`, cadenas de métodos multilínea, valores por defecto, `?`
+postfijo, retornos `ref<T>`/`mut ref<T>`, `Channel`, `ThreadPool` y `Task`.
 
 ==============================================================================
 7. TREE-SITTER                                      *pengu-treesitter*

@@ -42,15 +42,25 @@ function M.check()
 	end
 	health.ok("Binario: " .. tostring(bin.resolved() or path))
 
+	local expected_language = "0.4.0"
 	local version = bin.version()
 	if version then
 		health.ok("Versión: " .. version)
+		if not version:find("PenguScript", 1, true) then
+			health.warn("El binario no anuncia la versión del lenguaje; probablemente es antiguo.", {
+				"Reinstálalo con ./scripts/install.sh en el repositorio de PenguScript.",
+			})
+		elseif not version:find(expected_language, 1, true) then
+			health.warn(("Se esperaba PenguScript %s; el binario anuncia otra versión."):format(expected_language), {
+				"Reinstálalo con ./scripts/install.sh para usar el parser y LSP actuales.",
+			})
+		end
 	else
 		health.warn("No se pudo leer `pengu --version`.")
 	end
 
 	local caps = bin.capabilities()
-	local required = { "build", "run", "check", "fmt", "lsp", "doctor" }
+	local required = { "build", "run", "check", "fmt", "lsp", "doctor", "doc", "audit" }
 	local missing = {}
 	for _, command in ipairs(required) do
 		if not caps[command] then
@@ -82,6 +92,15 @@ function M.check()
 						tostring(decoded.language or "?")
 					)
 				)
+				if decoded.language ~= nil and tostring(decoded.language) ~= expected_language then
+					health.warn(
+						("El doctor anuncia lenguaje %s; se esperaba %s."):format(
+							tostring(decoded.language),
+							expected_language
+						),
+						{ "Actualiza el binario con ./scripts/install.sh." }
+					)
+				end
 				if type(decoded.compilers) == "table" and #decoded.compilers > 0 then
 					local compilers = {}
 					for _, compiler in ipairs(decoded.compilers) do

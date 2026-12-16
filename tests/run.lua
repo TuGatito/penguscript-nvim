@@ -78,6 +78,13 @@ test("sintaxis completa", function()
 	assert_syntax("@x", "penguSelf")
 	assert_syntax("->", "penguOperator")
 	assert_syntax("and", "penguOperator")
+	assert_syntax("glyph Mostrable", "penguStructure")
+	assert_syntax("inscribe Mostrable", "penguStructure")
+	assert_syntax("mirror<CajaPrivada>", "penguStructure")
+	assert_syntax("defer", "penguStatement")
+	assert_syntax("private saldo", "penguStorage")
+	assert_syntax("Channel<int>", "penguType")
+	assert_syntax("pipe normalizar", "penguPipe")
 	local hash_line, hash_col = find_line(all_syntax, "#texto")
 	assert(syntax_at(hash_line, hash_col) == "penguOperator", "# de longitud no es operador")
 
@@ -186,13 +193,62 @@ test("indentación de bloques", function()
 	assert(indent_of({ "declare", "  leer = (x: int) -> int", "  escribir = (x: int) -> int" }, 3) == 2)
 	assert(indent_of({ "async cargar = -> void", "  esperar()" }, 2) == 2)
 	assert(indent_of({ "unsafe", "  leer()" }, 2) == 2)
+	assert(indent_of({ "glyph Mostrable<T>", "  mostrar = -> string" }, 2) == 2)
+	assert(indent_of({ "inscribe Mostrable for Punto", "  mostrar = -> string", '    "x"' }, 3) == 4)
+	assert(indent_of({ "unsafe inscribe Send for Punto", "  cuerpo()" }, 2) == 2)
+	assert(indent_of({ "defer", "  limpiar()" }, 2) == 2)
+	assert(indent_of({ "procesar = -> int", "  defer limpiar()", "  siguiente()" }, 3) == 2)
+	assert(indent_of({ "private normalizar = (x: int) -> int", "  x" }, 2) == 2)
+	assert(indent_of({ "  private constructor(inicial: int)", "    @saldo = inicial" }, 2) == 4)
+	assert(indent_of({ "  private mut sumar = (x: int) -> void", "    @saldo += x" }, 2) == 4)
+	assert(indent_of({ "  final = cuenta", "    .depositar(5)", "    .resumen()", "  io::println(final)" }, 3) == 4)
+	assert(indent_of({ "  final = cuenta", "    .depositar(5)", "    .resumen()", "  io::println(final)" }, 4) == 2)
+	assert(
+		indent_of({ '  label = " x "', "    pipe normalizar()", "    pipe formatear()", "  io::println(label)" }, 2)
+			== 4
+	)
+	assert(
+		indent_of({ '  label = " x "', "    pipe normalizar()", "    pipe formatear()", "  io::println(label)" }, 3)
+			== 4
+	)
+	assert(
+		indent_of({ '  label = " x "', "    pipe normalizar()", "    pipe formatear()", "  io::println(label)" }, 4)
+			== 2
+	)
 end)
 
 test("snippets cargados", function()
 	local snippets = require("pengu.snippets")
 	assert(vim.fn.filereadable(snippets.path()) == 1, "falta snippets/pengu.json")
-	assert(snippets.count() >= 54, "pocos snippets: " .. snippets.count())
-	assert(snippets.load().main ~= nil)
+	assert(snippets.count() >= 91, "pocos snippets: " .. snippets.count())
+	local loaded = snippets.load()
+	for _, key in ipairs({
+		"main",
+		"glifo",
+		"glifo-needs",
+		"inscribir",
+		"inscribir-unsafe",
+		"diferido",
+		"diferido-bloque",
+		"privado",
+		"privado-campo",
+		"privado-constructor",
+		"privado-metodo",
+		"tuberia",
+		"tuberia-multiple",
+		"cadena-metodo",
+		"espejo",
+		"espejo-destructuring",
+		"propagacion",
+		"parametro-default",
+		"campo-default",
+		"mapa-shorthand",
+		"retorno-ref",
+		"retorno-mut-ref",
+		"iterable",
+	}) do
+		assert(loaded[key] ~= nil, "falta snippet " .. key)
+	end
 end)
 
 test("tree-sitter opcional", function()

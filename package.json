@@ -1,6 +1,6 @@
 {
   "name": "penguscript-nvim",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "PenguScript language support for Neovim and LazyVim: syntax, LSP, build, run, test and formatting",
   "author": "TuGatito",
   "license": "MIT",

@@ -200,6 +200,18 @@
             },
             {
               "type": "STRING",
+              "value": "glyph"
+            },
+            {
+              "type": "STRING",
+              "value": "inscribe"
+            },
+            {
+              "type": "STRING",
+              "value": "mirror"
+            },
+            {
+              "type": "STRING",
               "value": "heir"
             },
             {
@@ -285,6 +297,14 @@
             {
               "type": "STRING",
               "value": "pass"
+            },
+            {
+              "type": "STRING",
+              "value": "defer"
+            },
+            {
+              "type": "STRING",
+              "value": "private"
             },
             {
               "type": "STRING",

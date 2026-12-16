@@ -51,25 +51,33 @@ local function is_control(code)
 end
 
 local function is_decl_block(code)
-	return code:match("^%s*(rune|omen|enchanting|meld|declare|extern)%f[%W]") ~= nil
+	return code:match("^%s*(rune|omen|enchanting|glyph|inscribe|meld|declare|extern)%f[%W]") ~= nil
 		or code:match("^%s*flags%s+omen%f[%W]") ~= nil
+		or code:match("^%s*unsafe%s+inscribe%f[%W]") ~= nil
 		or code:match("^%s*host%f[%W]") ~= nil
+end
+
+---¿La línea es una continuación de cadena de métodos o de tubería?
+---@param code string
+---@return boolean
+local function is_chain_code(code)
+	return code:match("^%.") ~= nil or code:match("^pipe%f[%W]") ~= nil
 end
 
 local function is_function_open(code)
 	if code:match("^%s*(callback|const|static|define|link|echo|seal)%f[%W]") then
 		return false
 	end
-	if code:match("^%s*constructor%f[%W]") or code:match("^%s*destructor%f[%W]") then
+	if code:match("^%s*(private%s+)?constructor%f[%W]") or code:match("^%s*(private%s+)?destructor%f[%W]") then
 		return true
 	end
-	if code:match("^%s*operator%f[%W]") or code:match("^%s*mut%s+operator%f[%W]") then
+	if code:match("^%s*(private%s+)?operator%f[%W]") or code:match("^%s*(private%s+)?mut%s+operator%f[%W]") then
 		return true
 	end
-	if code:match("^%s*(async|unsafe)%s+[%w_@]+%s*=") and code:match("%->") then
+	if code:match("^%s*(private%s+)?(async|unsafe)%s+[%w_@]+%s*=") and code:match("%->") then
 		return true
 	end
-	if code:match("^%s*[%w_@]+%s*=") and code:match("%->") then
+	if code:match("^%s*(private%s+)?[%w_@]+%s*=") and code:match("%->") then
 		return true
 	end
 	return false
@@ -102,7 +110,7 @@ function M.opens_block(line)
 	if code == "else" or code:match("^else%s+if%f[%W]") or code:match("^else%s+unless%f[%W]") then
 		return true
 	end
-	if code == "unsafe" then
+	if code == "unsafe" or code == "defer" then
 		return true
 	end
 	if is_control(code) then
@@ -213,11 +221,26 @@ function M.get_indent()
 	end
 
 	local prev_indent = line_indent(prev_lnum)
+	local prev_code = trim(code_only(prev_line))
 	local current = vim.fn.getline(lnum)
 	local code = trim(code_only(current))
 	local indent = prev_indent
 
-	if M.opens_block(prev_line) and not inside_decl_block(prev_lnum) then
+	if is_chain_code(code) then
+		if is_chain_code(prev_code) then
+			indent = prev_indent
+		else
+			indent = prev_indent + sw
+		end
+	elseif is_chain_code(prev_code) then
+		-- Al salir de una cadena de métodos o de pipes, volver a la línea que
+		-- inició la expresión.
+		local base = prev_lnum
+		while base > 1 and is_chain_code(trim(code_only(vim.fn.getline(base)))) do
+			base = base - 1
+		end
+		indent = line_indent(base)
+	elseif M.opens_block(prev_line) and not inside_decl_block(prev_lnum) then
 		indent = prev_indent + sw
 	end
 

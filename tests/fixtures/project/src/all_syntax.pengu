@@ -172,3 +172,36 @@ main = ->
     pass
 
   return x
+
+-- PenguScript 0.3/0.4: nuevas declaraciones, control y tuberías.
+glyph Mostrable<T>
+  mostrar = -> string
+
+glyph Ficha<T> needs Mostrable
+  etiqueta = -> string
+
+rune CajaPrivada
+  private saldo: int = 0
+
+inscribe Mostrable for CajaPrivada
+  mostrar = -> string
+    "caja"
+
+unsafe inscribe Send for CajaPrivada
+
+defer
+  io::println("fin")
+
+canal = -> Channel<int>
+  none
+
+main = ->
+  private constructor(0)
+  const campos = mirror<CajaPrivada>
+  const valor = "  x  "
+    pipe normalizar()
+    pipe formatear("etiqueta")
+  const final = valor
+    .trim()
+    .to_upper()
+  io::println("cadena multilínea #{final}")

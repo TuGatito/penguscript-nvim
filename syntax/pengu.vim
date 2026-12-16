@@ -44,15 +44,15 @@ syn match penguNamespace /\<\zs[a-z_][A-Za-z0-9_]*\ze::/
 syn match penguSelf /@/
 
 " Declaraciones y tipos -------------------------------------------------------
-syn keyword penguStructure realm rune omen flags enchanting heir meld host callback opaque
+syn keyword penguStructure realm rune omen flags enchanting glyph inscribe mirror heir meld host callback opaque
 syn keyword penguTypedef echo seal
 syn keyword penguInclude invoke from as
 syn keyword penguPreProc declare extern link define
-syn keyword penguStorage mut const static unsafe async await needs operator
+syn keyword penguStorage mut const static unsafe async await needs private operator
 syn keyword penguKeyword constructor destructor parent bits
 syn keyword penguConditional if then else unless when switch match
 syn keyword penguRepeat while until repeat for in break continue
-syn keyword penguStatement do return pass
+syn keyword penguStatement do defer return pass
 syn keyword penguBoolean true false
 syn keyword penguConstant none nullptr
 
@@ -63,7 +63,7 @@ syn keyword penguType string wstring u8string u16string u32string string_view ws
 syn keyword penguType vector array deque list forward_list set multiset unordered_set unordered_multiset
 syn keyword penguType map multimap unordered_map unordered_multimap stack queue priority_queue span pair tuple bitset
 syn keyword penguType unique shared weak ref raw optional variant any function future
-syn keyword penguType Ordering thread mutex shared_mutex condition_variable atomic complex init_list
+syn keyword penguType Ordering thread Channel ThreadPool Task mutex shared_mutex condition_variable atomic complex init_list
 syn keyword penguType int64 bigint number
 
 " Operadores y puntuación -----------------------------------------------------
@@ -75,6 +75,7 @@ syn match penguOperator /<=>\|\.\.\.\|<<=\|>>=\|\.\.<\|->\|::\|==\|!=\|<=\|>=\|+
 syn match penguOperator /#\%({\)\@!/
 syn match penguVariant /\%(::\)\@<=[A-Z][A-Za-z0-9_]*\>/
 
+syn match penguPipe /^\s*\zs\<pipe\>\ze\s\+\%([a-z_][A-Za-z0-9_]*::\)*[A-Za-z_][A-Za-z0-9_]*/
 " El comentario se define al final para que `--` gane al operador `-`.
 syn match penguComment /--.*$/ contains=penguTodo,@Spell
 
@@ -108,6 +109,7 @@ hi def link penguBoolean Boolean
 hi def link penguConstant Constant
 hi def link penguType Type
 hi def link penguOperator Operator
+hi def link penguPipe Statement
 hi def link penguDot Delimiter
 hi def link penguDelimiter Delimiter
 hi def link penguSeparator Delimiter

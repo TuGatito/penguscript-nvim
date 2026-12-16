@@ -1,6 +1,6 @@
 # pengu.nvim
 
-Soporte completo de **PenguScript 0.2** para Neovim y LazyVim: resaltado de
+Soporte completo de **PenguScript 0.4** para Neovim y LazyVim: resaltado de
 sintaxis, LSP, compilación, ejecución, tests, formateo, snippets, indentación y
 Tree-sitter.
 
@@ -25,11 +25,15 @@ Tree-sitter.
 - Tests `*.test.pengu` en una terminal.
 - Formato con el LSP y fallback a `pengu fmt` (sin `--stdin`).
 - Snippets de PenguScript para blink.cmp, LuaSnip y el formato VSCode.
-- Indentación para funciones, control, runes, omens, switches, `declare` y
-  continuaciones entre paréntesis.
+- Sintaxis 0.4: `glyph`, `inscribe`, `mirror`, `defer`, `private`, tuberías
+  `pipe`, cadenas de métodos multilínea, valores por defecto, `?` postfijo,
+  retornos por referencia y `Channel`/`ThreadPool`/`Task`.
+- Indentación para funciones, control, runes, omens, switches, `glyph`,
+  `inscribe`, `defer`, `private`, cadenas de métodos y tuberías.
 - Tree-sitter opcional con queries de resaltado, plegado, indentación, locals e
   inyecciones.
-- `:checkhealth pengu` y tests headless en CI.
+- `:checkhealth pengu` (valida el lenguaje 0.4.0 y los comandos nuevos) y tests
+  headless en CI.
 
 ## Requisitos
 
@@ -235,10 +239,11 @@ como respaldo.
 
 ## Snippets
 
-`snippets/pengu.json` usa el formato VSCode y contiene 69 plantillas: `main`,
+`snippets/pengu.json` usa el formato VSCode y contiene 91 plantillas: `main`,
 `invoke`, `realm`, `rune`, `omen`, `flags`, `echo`, `seal`, `enchanting`,
 `declare`, `extern`, funciones, control, literales, FFI, `host`, `meld`, `bits`,
-memoria y más.
+memoria, `glyph`, `inscribe`, `mirror`, `defer`, `private`, tuberías `pipe`,
+cadenas de métodos, valores por defecto, propagación `?` y protocolo `iter`.
 
 - **blink.cmp**: el plugin añade su directorio a `snippets` en
   `search_paths`. Si blink ya había construido su registro, reinicia Neovim.
@@ -252,9 +257,24 @@ Para usar los snippets en otro motor, apunta a `snippets/pengu.json`.
 
 `indent/pengu.vim` usa `lua/pengu/indent.lua` y aplica 2 espacios. Reconoce
 funciones y métodos, `if/unless/while/for/repeat/do/switch/match`, `rune`,
-`omen`, `flags omen`, `enchanting`, `declare`, `extern`, `host`, `meld`,
-constructores, destructores y operadores. Dedenta `else`, `when` y `until` y
-mantiene continuaciones dentro de paréntesis y corchetes.
+`omen`, `flags omen`, `enchanting`, `glyph`, `inscribe`, `defer`, `private`,
+`declare`, `extern`, `host`, `meld`, constructores, destructores y operadores.
+Dedenta `else`, `when` y `until`, mantiene continuaciones dentro de paréntesis
+y corchetes y alinea cadenas `.metodo()` y líneas `pipe`.
+
+## Sintaxis 0.4
+
+- Declaraciones: `glyph Nombre<T> [needs ...]`, `inscribe Glyph for Rune`,
+  `unsafe inscribe Send for Rune`, `mirror<Rune>`, `defer` (inline o bloque) y
+  `private` en declaraciones, campos, constructores y métodos.
+- Expresiones: tuberías `pipe funcion()` (incluido `alias::funcion()`), cadenas
+  de métodos multilínea `.metodo()`, propagación `?`, parámetros y campos con
+  valor por defecto y literales de mapa abreviados.
+- Retornos por referencia `-> ref<T>` / `-> mut ref<T>` con `return @`, y
+  protocolo `iter`/`next` para iterables personalizados.
+- `Channel`, `ThreadPool` y `Task` se resaltan como tipos.
+- Los snippets nuevos usan prefijos en español (`glifo`, `inscribir`,
+  `diferido`, `privado`, `tuberia`, `cadena-metodo`, `espejo`, `propagacion`).
 
 ## Tree-sitter
 
@@ -289,7 +309,7 @@ Tree-sitter.
 ## Migración desde el plugin antiguo
 
 El plugin antiguo daba soporte a PenguScript 0.31, que compilaba a C y usaba el
-filetype `pengus`, el binario `psc` y comentarios con `#`. PenguScript 0.2 es
+filetype `pengus`, el binario `psc` y comentarios con `#`. PenguScript 0.4 es
 otro lenguaje: filetype `pengu`, binario `pengu`, backend C++20/JS y comentarios
 `--`.
 

@@ -4,6 +4,30 @@ Todas las novedades relevantes de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado semántico.
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Soporte de PenguScript 0.3/0.4: `glyph`, `inscribe`, `mirror`, `defer`,
+  `private`, tuberías contextuales `pipe`, cadenas de métodos multilínea,
+  `Channel`, `ThreadPool` y `Task`.
+- Snippets nuevos (`glifo`, `glifo-needs`, `inscribir`, `inscribir-unsafe`,
+  `diferido`, `diferido-bloque`, `privado`, `privado-campo`,
+  `privado-constructor`, `privado-metodo`, `tuberia`, `tuberia-multiple`,
+  `cadena-metodo`, `espejo`, `espejo-destructuring`, `propagacion`,
+  `parametro-default`, `campo-default`, `mapa-shorthand`, `retorno-ref`,
+  `retorno-mut-ref`, `iterable`): 91 plantillas en total.
+- Indentación de bloques `glyph`/`inscribe`/`defer`, miembros `private` y
+  continuaciones de cadenas `.metodo()` y tuberías `pipe`.
+- Gramática Tree-sitter y queries actualizadas y regeneradas con ABI 14.
+- `:checkhealth pengu` valida el lenguaje 0.4.0, los comandos `doc`/`audit` y
+  avisa si el binario instalado es antiguo.
+
+### Changed
+
+- Documentación, fixtures y tests actualizados a PenguScript 0.4.0.
+- Versión del plugin 1.1.0.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

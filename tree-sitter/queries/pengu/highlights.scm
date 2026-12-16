@@ -15,13 +15,13 @@
   (#match? @keyword.repeat "^(while|until|repeat|for)$"))
 
 ((keyword) @keyword.exception
-  (#match? @keyword.exception "^(declare|extern|unsafe)$"))
+  (#match? @keyword.exception "^(declare|extern|unsafe|defer)$"))
 
 ((keyword) @keyword.type
-  (#match? @keyword.type "^(realm|rune|omen|echo|seal|enchanting|heir|flags|meld|host|opaque|callback|define|link)$"))
+  (#match? @keyword.type "^(realm|rune|omen|echo|seal|enchanting|glyph|inscribe|mirror|heir|flags|meld|host|opaque|callback|define|link)$"))
 
 ((keyword) @keyword.storage
-  (#match? @keyword.storage "^(mut|const|static|async|await|needs|operator|constructor|destructor|parent)$"))
+  (#match? @keyword.storage "^(mut|const|static|async|await|needs|private|operator|constructor|destructor|parent)$"))
 
 ((keyword) @keyword.import
   (#match? @keyword.import "^(invoke|from|as)$"))
@@ -33,7 +33,7 @@
   (#match? @constant.builtin "^(none|nullptr)$"))
 
 ((keyword) @keyword
-  (#not-match? @keyword "^(if|unless|else|switch|when|then|match|do|while|until|repeat|for|in|break|continue|return|pass|declare|extern|unsafe|realm|rune|omen|echo|seal|enchanting|heir|flags|meld|host|opaque|callback|define|link|mut|const|static|async|await|needs|operator|constructor|destructor|parent|invoke|from|as|true|false|none|nullptr)$"))
+  (#not-match? @keyword "^(if|unless|else|switch|when|then|match|do|while|until|repeat|for|in|break|continue|return|pass|declare|extern|unsafe|realm|rune|omen|echo|seal|enchanting|glyph|inscribe|mirror|heir|flags|meld|host|opaque|callback|define|link|mut|const|static|async|await|needs|private|operator|constructor|destructor|parent|defer|invoke|from|as|true|false|none|nullptr)$"))
 
 (operator) @operator
 (punctuation) @punctuation.delimiter
